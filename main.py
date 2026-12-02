@@ -540,3 +540,19 @@ elif st.session_state.hr_unlocked:
             "المدير المباشر": e["manager_name"],
             "اسم الموظف": e["emp_name"],
             "الرقم الوظيفي": e["emp_id"],
+            "البوابة": f"#{e['slot_id']}",
+            "القسم": e["department"],
+            "المدير المباشر": e["manager_name"],
+            "اسم الموظف": e["emp_name"],
+            "الرقم الوظيفي": e["emp_id"],
+            "المسمى الوظيفي": e["job_title"],
+            "تقييم الموظف (من 5)": e["emp_avg"],
+            "تقييم المدير (من 5)": e["mgr_avg"],
+            "نقاط القوة": e["strengths"],
+            "التوصية": e["recommendation"],
+            "التاريخ": e["eval_date"]
+        } for e in evaluations])
+        st.dataframe(df_all, use_container_width=True)
+
+st.divider()
+st.markdown("<div style='text-align: center; color: #0B132B; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari © 2026 All Rights Reserved</div>", unsafe_allow_html=True)
