@@ -148,7 +148,7 @@ def generate_individual_excel(ev):
         thin_side = Side(style="thin", color="94A3B8")
         border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
-               ws.row_dimensions[1].height = 64
+        ws.row_dimensions[1].height = 64
         ws.merge_cells("A1:D1")
         ws["A1"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
         ws["A1"].fill = navy_fill
