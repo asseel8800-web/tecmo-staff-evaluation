@@ -43,10 +43,8 @@ def build_official_ta_logo():
     img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
     draw = ImageDraw.Draw(img)
 
-    # الدائرة الخارجية البيضاء مع الإطار الأزرق
     draw.ellipse([10, 10, size - 10, size - 10], fill=white, outline=navy, width=14)
 
-    # أسنان الترس الخارجية (24 سناً)
     num_teeth = 24
     r_outer = 166
     r_root = 142
@@ -65,19 +63,13 @@ def build_official_ta_logo():
         ]
         draw.polygon(pts, fill=navy)
 
-    # جسم الترس الدائري والفتحة الداخلية البيضاء
     draw.ellipse([c - r_root, c - r_root, c + r_root, c + r_root], fill=navy)
     r_inner = 112
     draw.ellipse([c - r_inner, c - r_inner, c + r_inner, c + r_inner], fill=white)
 
-    # رسم أحرف TA المائلة بدقة هندسية مطابقة للشعار
-    # شريط T الأفقي العلوي الممتد فوق A
     draw.polygon([(118, 152), (274, 152), (270, 174), (114, 174)], fill=navy)
-    # عمود T المائل
     draw.polygon([(148, 172), (174, 172), (156, 250), (130, 250)], fill=navy)
-    # حرف A المائل
     draw.polygon([(216, 172), (246, 172), (264, 250), (238, 250), (233, 232), (199, 232), (190, 250), (165, 250)], fill=navy)
-    # المثلث الداخلي الأبيض لحرف A
     draw.polygon([(224, 192), (230, 215), (208, 215)], fill=white)
 
     img.save(logo_path, "PNG")
@@ -135,7 +127,6 @@ def generate_individual_excel(ev):
             del wb["Sheet"]
         ws.views.sheetView[0].rightToLeft = True
 
-        # ضبط الطباعة في صفحة واحدة بالضبط بدون قص
         ws.sheet_properties.pageSetUpPr.fitToPage = True
         ws.page_setup.fitToWidth = 1
         ws.page_setup.fitToHeight = 1
@@ -157,29 +148,29 @@ def generate_individual_excel(ev):
         thin_side = Side(style="thin", color="94A3B8")
         border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
-        # وضع شعار TA الرسمي في أعلى استمارة الإكسل
         logo_file = build_official_ta_logo()
-        ws.row_dimensions[1].height = 68
-        ws.merge_cells("A1:D1")
+        ws.row_dimensions[1].height = 64
         ws["A1"].fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
+        ws["A1"].border = border_all
         img_xl = XLImage(logo_file)
-        img_xl.width = 76
-        img_xl.height = 76
+        img_xl.width = 68
+        img_xl.height = 68
         ws.add_image(img_xl, "A1")
 
-        ws.merge_cells("A2:D2")
-        ws["A2"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
-        ws["A2"].fill = navy_fill
-        ws["A2"].font = white_bold
-        ws["A2"].alignment = Alignment(horizontal="center", vertical="center")
-        ws.row_dimensions[2].height = 36
+        ws.merge_cells("B1:D1")
+        ws["B1"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
+        ws["B1"].fill = navy_fill
+        ws["B1"].font = white_bold
+        ws["B1"].alignment = Alignment(horizontal="center", vertical="center")
+        for col in ["B", "C", "D"]:
+            ws[f"{col}1"].border = border_all
 
         info_rows = [
             ("اسم الموظف | Employee Name:", ev["emp_name"], "الرقم الوظيفي | Employee No:", ev["emp_id"]),
             ("المسمى الوظيفي | Job Title:", ev["job_title"], "الإدارة / القسم | Department:", ev["department"]),
             ("المدير المباشر | Direct Manager:", ev["manager_name"], "تاريخ التقييم | Date:", ev["eval_date"])
         ]
-        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=4):
+        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=3):
             ws.row_dimensions[idx].height = 28
             ws[f"A{idx}"] = l1
             ws[f"B{idx}"] = v1
@@ -195,7 +186,7 @@ def generate_individual_excel(ev):
                 ws[f"{col}{idx}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
                 ws[f"{col}{idx}"].border = border_all
 
-        start_tbl = 8
+        start_tbl = 7
         ws.row_dimensions[start_tbl].height = 32
         headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم المدير المباشر (من 5) | Manager Rating"]
         for c_i, h_text in enumerate(headers, start=1):
