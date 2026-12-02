@@ -24,7 +24,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-GOOGLE_SHEETS_WEBHOOK_URL = "ضعي_رابط_تطبيق_الويب_هنا"
+GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxzKfq0KH5AIu2f3XvA2Suj2rLOtvkWt3h4xv3JUoIhttQxCmh2LSf7GQjbt7-Ex226/exec"
 
 MANAGERS_FILE = "tecmo_managers_config.json"
 EVALS_FILE = "tecmo_staff_evaluations.json"
