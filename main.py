@@ -1,5 +1,5 @@
 # ==============================================================================
-# Project: Tecmo Enterprise 10-Directors Performance Evaluation Hub
+# Project: Tecmo Executive 10-Directors Performance Evaluation System
 # Developed & Designed by: Aseel Al-Asmari (تطوير وتصميم: أسيل الأسمري)
 # Copyright (c) 2026 Aseel Al-Asmari. All Rights Reserved.
 # ==============================================================================
@@ -14,7 +14,7 @@ import zipfile
 from datetime import datetime, date
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
-st.set_page_config(page_title="Tecmo | منظومة تقييم الأداء الوظيفي", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Tecmo Executive | منظومة تقييم الأداء للمديرين", page_icon="🏛️", layout="wide")
 
 GOOGLE_SHEETS_WEBHOOK_URL = "ضعي_رابط_تطبيق_الويب_هنا"
 
@@ -80,13 +80,13 @@ def generate_individual_excel(ev):
             del wb["Sheet"]
         ws.views.sheetView[0].rightToLeft = True
 
-        navy_fill = PatternFill(start_color="003366", end_color="003366", fill_type="solid")
+        navy_fill = PatternFill(start_color="0B132B", end_color="0B132B", fill_type="solid")
         sub_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
         gray_fill = PatternFill(start_color="F2F4F8", end_color="F2F4F8", fill_type="solid")
         gold_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
         
         white_bold = Font(color="FFFFFF", bold=True, size=13)
-        header_bold = Font(color="003366", bold=True, size=11)
+        header_bold = Font(color="0B132B", bold=True, size=11)
         regular_font = Font(color="000000", size=11)
         bold_font = Font(color="000000", bold=True, size=11)
         
@@ -136,8 +136,8 @@ def generate_individual_excel(ev):
             ws.row_dimensions[r_num].height = 32
             ws.cell(row=r_num, column=1, value=idx).alignment = Alignment(horizontal="center", vertical="center")
             ws.cell(row=r_num, column=2, value=crit["title"]).alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
-            ws.cell(row=r_num, column=3, value=f"{crit['emp_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
-            ws.cell(row=r_num, column=4, value=f"{crit['mgr_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
+            ws.cell(row=r_num, column=3, value=f"{crit['emp_score']} من 5").alignment = Alignment(horizontal="center", vertical="center")
+            ws.cell(row=r_num, column=4, value=f"{crit['mgr_score']} من 5").alignment = Alignment(horizontal="center", vertical="center")
             for c_i in range(1, 5):
                 ws.cell(row=r_num, column=c_i).font = regular_font
                 ws.cell(row=r_num, column=c_i).border = border_all
@@ -149,8 +149,8 @@ def generate_individual_excel(ev):
         ws[f"A{fin_row}"].fill = gold_fill
         ws[f"A{fin_row}"].font = bold_font
         ws[f"A{fin_row}"].alignment = Alignment(horizontal="right", vertical="center")
-        ws[f"C{fin_row}"] = f"{ev['emp_avg']} / 5"
-        ws[f"D{fin_row}"] = f"{ev['mgr_avg']} / 5"
+        ws[f"C{fin_row}"] = f"{ev['emp_avg']} من 5"
+        ws[f"D{fin_row}"] = f"{ev['mgr_avg']} من 5"
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}{fin_row}"].fill = gold_fill
             ws[f"{col}{fin_row}"].font = bold_font
@@ -197,40 +197,96 @@ def generate_individual_excel(ev):
 
         ws.column_dimensions["A"].width = 24
         ws.column_dimensions["B"].width = 48
-        ws.column_dimensions["C"].width = 26
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
-html, body, [class*="css"] { font-family: 'IBM Plex Sans Arabic', sans-serif; direction: rtl; text-align: right; }
-.stApp { background: linear-gradient(180deg, #eef5ff 0%, #ffffff 45%, #f7faff 100%); }
-div[data-testid="stSlider"] { direction: ltr !important; }
-.main-banner {
-    background: #ffffff;
-    border-top: 6px solid #0052cc;
+html, body, [class*="css"] { font-family: 'Cairo', sans-serif !important; direction: rtl; text-align: right; }
+
+.stApp {
+    background-color: #F1F5F9;
+    background-image: radial-gradient(#CBD5E1 0.8px, transparent 0.8px);
+    background-size: 20px 20px;
+}
+
+.exec-header {
+    background: linear-gradient(135deg, #0B132B 0%, #1C2541 60%, #0F172A 100%);
+    border-bottom: 4px solid #D4AF37;
     border-radius: 16px;
-    padding: 22px;
-    box-shadow: 0 6px 20px rgba(0, 82, 204, 0.08);
-    text-align: center;
-    margin-bottom: 22px;
+    padding: 28px 32px;
+    margin-bottom: 26px;
+    box-shadow: 0 12px 28px rgba(11, 19, 43, 0.22);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.main-banner h1 { color: #091e42; font-size: 26px; font-weight: 700; margin: 4px 0; }
-.main-banner p { color: #0052cc; font-size: 15px; margin: 0; }
-.slot-card {
-    background: #ffffff;
-    border: 1px solid #deebff;
-    border-right: 5px solid #0052cc;
+.exec-header h1 { color: #FFFFFF !important; font-size: 26px; font-weight: 800; margin: 0 0 6px 0; }
+.exec-header p { color: #E2E8F0 !important; font-size: 14px; margin: 0; }
+.exec-badge {
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid #D4AF37;
+    color: #FDE047;
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mgr-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 4px solid #1C2541;
     border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 4px 12px rgba(9, 30, 66, 0.05);
-    margin-bottom: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
 }
+.mgr-card-active {
+    border-top: 4px solid #D4AF37;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
+}
+.slot-pill {
+    background: #0B132B;
+    color: #D4AF37;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.criterion-box {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-right: 4px solid #1C2541;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.criterion-title { color: #0B132B; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.criterion-desc { color: #64748B; font-size: 13px; margin-bottom: 8px; }
+
+.score-summary-card {
+    background: linear-gradient(135deg, #0B132B 0%, #1E293B 100%);
+    border: 1px solid #D4AF37;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    color: #FFFFFF;
+}
+.score-summary-card .num { color: #FACC15; font-size: 28px; font-weight: 800; margin-top: 4px; }
+
+div[data-testid="stRadio"] > div { flex-direction: row !important; gap: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
-<div class="main-banner">
-    <h1>📊 منظومة تقييم الأداء الوظيفي | شركة تكمو (Tecmo)</h1>
-    <p>بوابات مستقلة لمديري الأقسام لتقييم الموظفين وإصدار تقارير الأداء المعتمدة</p>
+<div class="exec-header">
+    <div>
+        <h1>🏛️ بوابة تقييم الأداء التنفيذية | شركة تكمو (Tecmo)</h1>
+        <p>منظومة مستقلة لإدارات الشركة لتقييم الكفاءات واعتماد تقارير الأداء السنوية</p>
+    </div>
+    <div class="exec-badge">EXECUTIVE PORTAL • 2026</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -243,37 +299,42 @@ if "hr_unlocked" not in st.session_state:
     st.session_state.hr_unlocked = False
 
 if st.session_state.active_slot is None and not st.session_state.hr_unlocked:
-    st.subheader("🏢 اختر بوابتك الخاصة للدخول (10 بوابات للمديرين)")
-    st.caption("كل بوابة محمية بكلمة سر مستقلة (الرمز الافتراضي: TECMO1 إلى TECMO10 مع إمكانية تغييره من الداخل).")
+    st.markdown("### 🗂️ بوابات مديري الإدارات والأقسام (10 بوابات مستقلة)")
+    st.caption("اختر بوابة قسمك وأدخل كلمة المرور الخاصة بك (الرمز الأولي: TECMO1 إلى TECMO10 ويمكن تغييره من الداخل).")
 
     cols = st.columns(2)
     for idx in range(1, 11):
         slot_key = str(idx)
         info = managers[slot_key]
-        dept_label = info["department"] if info["department"] else f"قسم غير مسجّل بعد (بوابة #{idx})"
+        is_configured = bool(info["department"] and info["manager_name"])
+        dept_label = info["department"] if info["department"] else f"بوابة إدارة #{idx} (غير مفعّلة بعد)"
         mgr_label = info["manager_name"] if info["manager_name"] else "بانتظار تسجيل اسم المدير"
         dept_evals_count = len([e for e in evaluations if str(e.get("slot_id")) == slot_key])
+        card_class = "mgr-card mgr-card-active" if is_configured else "mgr-card"
 
         with cols[(idx - 1) % 2]:
             st.markdown(f"""
-            <div class="slot-card">
-                <span style="background:#deebff; color:#0052cc; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700;">بوابة #{idx}</span>
-                <h4 style="color:#091e42; margin:8px 0 4px 0;">📁 {dept_label}</h4>
-                <p style="color:#42526e; font-size:14px; margin:0;">👤 المدير: <b>{mgr_label}</b> | 📋 التقييمات: <b>{dept_evals_count}</b></p>
+            <div class="{card_class}">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="slot-pill">بوابة رقم {idx:02d}</span>
+                    <span style="color:#64748B; font-size:12px; font-weight:600;">المقيّمون: {dept_evals_count}</span>
+                </div>
+                <h4 style="color:#0F172A; margin:10px 0 4px 0; font-size:17px;">{dept_label}</h4>
+                <p style="color:#475569; font-size:13px; margin:0;">المدير المسؤول: <b>{mgr_label}</b></p>
             </div>
             """, unsafe_allow_html=True)
 
-            with st.expander(f"🔐 دخول بوابة #{idx} ({dept_label})"):
-                pwd_try = st.text_input("أدخل كلمة السر:", type="password", key=f"pwd_in_{idx}")
-                if st.button("دخول البوابة ➔", key=f"btn_in_{idx}"):
+            with st.expander(f"🔑 تسجيل الدخول — بوابة {idx:02d}"):
+                pwd_try = st.text_input("كلمة المرور:", type="password", key=f"pwd_in_{idx}")
+                if st.button("دخول لوحة المدير ➔", key=f"btn_in_{idx}", use_container_width=True):
                     if pwd_try == info["password"]:
                         st.session_state.active_slot = slot_key
                         st.rerun()
                     else:
-                        st.error("كلمة السر غير صحيحة.")
+                        st.error("كلمة المرور غير صحيحة.")
 
     st.divider()
-    with st.expander("🛡️ لوحة متابعة الإدارة العليا والموارد البشرية (جميع الأقسام)"):
+    with st.expander("🛡️ دخول الإدارة العليا والموارد البشرية (عرض شامل لجميع الأقسام)"):
         hr_pwd = st.text_input("رمز الإدارة العليا:", type="password", key="hr_master_input")
         if st.button("فتح لوحة الإدارة العليا"):
             if hr_pwd == HR_MASTER_PASS:
@@ -288,60 +349,77 @@ elif st.session_state.active_slot is not None:
 
     top_c1, top_c2 = st.columns([4, 1])
     with top_c1:
-        st.subheader(f"📁 بوابة #{s_id}: {mgr_info['department'] or 'إعداد بيانات القسم'} — {mgr_info['manager_name'] or 'المدير'}")
+        st.markdown(f"### 🏛️ إدارة: {mgr_info['department'] or 'قسم جديد'} &nbsp;|&nbsp; المدير: {mgr_info['manager_name'] or 'غير محدد'}")
     with top_c2:
-        if st.button("🚪 تسجيل الخروج"):
+        if st.button("🚪 تسجيل الخروج", use_container_width=True):
             st.session_state.active_slot = None
             st.rerun()
 
     tab_eval, tab_records, tab_settings = st.tabs([
-        "📝 تقييم موظف جديد (10 بنود)",
-        "📂 سجل تقييمات قسمي (ملفات إكسل فردية)",
-        "⚙️ بيانات المدير والقسم وكلمة السر"
+        "📝 نموذج تقييم موظف (10 معايير)",
+        "📂 أرشيف التقييمات وملفات الإكسل الفردية",
+        "⚙️ إعدادات المدير والقسم وكلمة المرور"
     ])
     with tab_eval:
         if not mgr_info["manager_name"] or not mgr_info["department"]:
-            st.warning("⚠️ يرجى أولاً كتابة **اسمك واسم قسمك** في تبويب (⚙️ بيانات المدير والقسم وكلمة السر) ليظهر تلقائياً في استمارات التقييم.")
+            st.warning("⚠️ يرجى أولاً إدخال **اسم المدير واسم القسم** من تبويب (⚙️ إعدادات المدير والقسم وكلمة المرور) لتفعيل الاستمارة.")
         else:
-            st.markdown("#### 1. معلومات الموظف | Employee Information")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                emp_name = st.text_input("اسم الموظف | Employee Name *:")
-                emp_id = st.text_input("الرقم الوظيفي | Employee Number *:")
-            with c2:
-                job_title = st.text_input("المسمى الوظيفي | Job Title *:")
-                st.text_input("الإدارة / القسم | Department:", value=mgr_info["department"], disabled=True)
-            with c3:
-                st.text_input("المدير المباشر | Direct Manager:", value=mgr_info["manager_name"], disabled=True)
-                eval_date = st.date_input("تاريخ التقييم | Date of Evaluation:", value=date.today())
+            st.markdown("#### أولاً: بيانات الموظف الأساسية")
+            with st.container(border=True):
+                c1, c2, c3 = st.columns(3)
+                with c1:
+                    emp_name = st.text_input("اسم الموظف | Employee Name *:")
+                    emp_id = st.text_input("الرقم الوظيفي | Employee Number *:")
+                with c2:
+                    job_title = st.text_input("المسمى الوظيفي | Job Title *:")
+                    st.text_input("الإدارة / القسم | Department:", value=mgr_info["department"], disabled=True)
+                with c3:
+                    st.text_input("المدير المباشر | Direct Manager:", value=mgr_info["manager_name"], disabled=True)
+                    eval_date = st.date_input("تاريخ التقييم | Date of Evaluation:", value=date.today())
 
-            st.divider()
-            st.markdown("#### 2. معايير تقييم الأداء (10 بنود — الدرجة من 1 إلى 5)")
+            st.markdown("#### ثانياً: معايير تقييم الأداء (اختر الدرجة من 1 إلى 5 لكل معيار)")
             st.caption("1 = ضعيف | 2 = يحتاج تحسين | 3 = يفي بالتوقعات | 4 = جيد جداً | 5 = يفوق التوقعات")
 
             criteria_entries = []
             for idx, (c_title, c_desc) in enumerate(CRITERIA_LIST, start=1):
-                st.markdown(f"**{c_title}** — *{c_desc}*")
+                st.markdown(f"""
+                <div class="criterion-box">
+                    <div class="criterion-title">{c_title}</div>
+                    <div class="criterion-desc">{c_desc}</div>
+                </div>
+                """, unsafe_allow_html=True)
                 sc1, sc2 = st.columns(2)
                 with sc1:
-                    e_score = st.slider(f"تقييم الموظف (من 5) — بند {idx}:", 1.0, 5.0, 3.0, 0.5, key=f"es_{s_id}_{idx}")
+                    e_score = st.radio(f"تقييم الموظف (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"es_{s_id}_{idx}")
                 with sc2:
-                    m_score = st.slider(f"تقييم الرئيس المباشر (من 5) — بند {idx}:", 1.0, 5.0, 3.0, 0.5, key=f"ms_{s_id}_{idx}")
+                    m_score = st.radio(f"تقييم الرئيس المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
                 criteria_entries.append({"title": c_title, "emp_score": e_score, "mgr_score": m_score})
-                st.markdown("<hr style='margin:6px 0; border-color:#eef5ff;'>", unsafe_allow_html=True)
 
             emp_avg = round(sum(x["emp_score"] for x in criteria_entries) / 10, 2)
             mgr_avg = round(sum(x["mgr_score"] for x in criteria_entries) / 10, 2)
 
-            st.markdown("#### 3. نقاط القوة والتقييم النهائي والتوصية")
+            st.markdown("#### ثالثاً: النتيجة النهائية ونقاط القوة والتوصية")
             m_col1, m_col2 = st.columns(2)
-            m_col1.metric("متوسط تقييم الموظف (من 5)", f"{emp_avg} / 5")
-            m_col2.metric("التقييم النهائي المعتمد (الرئيس المباشر من 5)", f"{mgr_avg} / 5")
+            with m_col1:
+                st.markdown(f"""
+                <div class="score-summary-card">
+                    <div style="font-size:14px; color:#CBD5E1;">متوسط تقييم الموظف</div>
+                    <div class="num">{emp_avg} من 5</div>
+                </div>
+                """, unsafe_allow_html=True)
+            with m_col2:
+                st.markdown(f"""
+                <div class="score-summary-card">
+                    <div style="font-size:14px; color:#CBD5E1;">التقييم النهائي المعتمد (الرئيس المباشر)</div>
+                    <div class="num">{mgr_avg} من 5</div>
+                </div>
+                """, unsafe_allow_html=True)
 
-            strengths_txt = st.text_area("نقاط القوة | Strengths *:", placeholder="اذكر أبرز نقاط القوة لدى الموظف...", height=90)
-            recommendation_txt = st.text_area("التوصية | Recommendation *:", placeholder="اكتب توصيتك المباشرة بشأن الموظف...", height=90)
+            st.write("")
+            strengths_txt = st.text_area("نقاط القوة | Strengths *:", placeholder="اكتب أبرز نقاط القوة لدى الموظف...", height=85)
+            recommendation_txt = st.text_area("التوصية | Recommendation *:", placeholder="اكتب توصيتك المباشرة بشأن الموظف...", height=85)
 
-            if st.button("✅ اعتماد وحفظ تقييم الموظف"):
+            if st.button("✅ اعتماد وحفظ تقييم الموظف", type="primary", use_container_width=True):
                 if not emp_name.strip() or not emp_id.strip() or not job_title.strip():
                     st.error("⚠️ يرجى تعبئة اسم الموظف والرقم الوظيفي والمسمى الوظيفي.")
                 else:
@@ -379,14 +457,14 @@ elif st.session_state.active_slot is not None:
                         "recommendation": recommendation_txt.strip() or "—",
                         "criteria_details": details_str
                     })
-                    st.success(f"🌟 تم اعتماد وحفظ تقييم الموظف **{emp_name.strip()}** بنجاح! يمكنك تحميل ملف الإكسل الخاص به من تبويب (سجل تقييمات قسمي).")
+                    st.success(f"🌟 تم اعتماد وحفظ تقييم الموظف **{emp_name.strip()}** بنجاح! انتقل لتبويب (أرشيف التقييمات) لتحميل ملف الإكسل الخاص به.")
 
     with tab_records:
         my_evals = [e for e in evaluations if str(e.get("slot_id")) == s_id]
         if not my_evals:
             st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن.")
         else:
-            st.success(f"عدد الموظفين المقيّمين في قسم **{mgr_info['department']}**: **{len(my_evals)}**")
+            st.success(f"إجمالي الموظفين المقيّمين في قسم **{mgr_info['department']}**: **{len(my_evals)}**")
             
             zip_buffer = io.BytesIO()
             with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -394,7 +472,7 @@ elif st.session_state.active_slot is not None:
                     safe_name = f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx".replace(" ", "_")
                     zf.writestr(safe_name, generate_individual_excel(ev))
             st.download_button(
-                label="📦 تحميل جميع ملفات الموظفين دفعة واحدة (ملف إكسل مستقل لكل موظف - ZIP)",
+                label="📦 تحميل جميع ملفات القسم دفعة واحدة (ملف إكسل مستقل لكل موظف - ZIP)",
                 data=zip_buffer.getvalue(),
                 file_name=f"تقييمات_{mgr_info['department']}.zip",
                 mime="application/zip"
@@ -402,53 +480,54 @@ elif st.session_state.active_slot is not None:
             st.divider()
 
             for ev in reversed(my_evals):
-                with st.container():
-                    st.markdown(f"""
-                    <div class="slot-card">
-                        <h4 style="margin:0 0 6px 0; color:#091e42;">👤 {ev['emp_name']} ({ev['job_title']}) — الرقم الوظيفي: {ev['emp_id']}</h4>
-                        <p style="margin:0; color:#42526e;">📅 التاريخ: <b>{ev['eval_date']}</b> | ⭐ تقييم الموظف: <b>{ev['emp_avg']}/5</b> | 🏆 تقييم المدير المعتمد: <b>{ev['mgr_avg']}/5</b></p>
-                        <p style="margin:6px 0 0 0; font-size:13px;"><b>نقاط القوة:</b> {ev['strengths']} &nbsp;|&nbsp; <b>التوصية:</b> {ev['recommendation']}</p>
-                    </div>
-                    """, unsafe_allow_html=True)
-                    excel_bytes = generate_individual_excel(ev)
-                    st.download_button(
-                        label=f"📥 تحميل استمارة إكسل مستقلة للموظف: {ev['emp_name']} (.xlsx)",
-                        data=excel_bytes,
-                        file_name=f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key=f"dl_emp_{ev['id']}"
-                    )
+                with st.container(border=True):
+                    rc1, rc2 = st.columns([3, 1])
+                    with rc1:
+                        st.markdown(f"**👤 {ev['emp_name']}** ({ev['job_title']}) — الرقم الوظيفي: `{ev['emp_id']}`")
+                        st.caption(f"📅 التاريخ: {ev['eval_date']} | تقييم الموظف: {ev['emp_avg']} من 5 | **تقييم المدير المعتمد: {ev['mgr_avg']} من 5**")
+                        st.write(f"**نقاط القوة:** {ev['strengths']} &nbsp;|&nbsp; **التوصية:** {ev['recommendation']}")
+                    with rc2:
+                        excel_bytes = generate_individual_excel(ev)
+                        st.download_button(
+                            label="📥 تحميل إكسل الموظف",
+                            data=excel_bytes,
+                            file_name=f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx",
+                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            key=f"dl_emp_{ev['id']}",
+                            use_container_width=True
+                        )
 
     with tab_settings:
-        st.subheader("⚙️ تحديث بيانات المدير والقسم وكلمة السر")
-        new_mgr_name = st.text_input("اسم المدير المباشر:", value=mgr_info["manager_name"], placeholder="مثال: م. خالد العتيبي")
-        new_dept_name = st.text_input("اسم القسم / الإدارة:", value=mgr_info["department"], placeholder="مثال: قسم المشاريع الهندسية")
-        new_pwd = st.text_input("كلمة السر الخاصة ببوابتك:", value=mgr_info["password"], type="password")
+        st.subheader("⚙️ إعدادات المدير والقسم وكلمة المرور")
+        with st.container(border=True):
+            new_mgr_name = st.text_input("اسم المدير المباشر:", value=mgr_info["manager_name"], placeholder="مثال: م. خالد العتيبي")
+            new_dept_name = st.text_input("اسم القسم / الإدارة:", value=mgr_info["department"], placeholder="مثال: إدارة المشاريع الهندسية")
+            new_pwd = st.text_input("كلمة المرور الخاصة ببوابتك:", value=mgr_info["password"], type="password")
 
-        if st.button("💾 حفظ الإعدادات"):
-            if not new_mgr_name.strip() or not new_dept_name.strip() or not new_pwd.strip():
-                st.error("⚠️ يرجى تعبئة الاسم والقسم وكلمة السر.")
-            else:
-                managers[s_id]["manager_name"] = new_mgr_name.strip()
-                managers[s_id]["department"] = new_dept_name.strip()
-                managers[s_id]["password"] = new_pwd.strip()
-                save_managers(managers)
-                sync_to_google_sheets({
-                    "action": "save_manager",
-                    "slot_id": s_id,
-                    "manager_name": new_mgr_name.strip(),
-                    "department": new_dept_name.strip(),
-                    "password": new_pwd.strip()
-                })
-                st.success("✅ تم حفظ بياناتك وتحديث كلمة السر بنجاح!")
-                st.rerun()
+            if st.button("💾 حفظ وتحديث الإعدادات", type="primary"):
+                if not new_mgr_name.strip() or not new_dept_name.strip() or not new_pwd.strip():
+                    st.error("⚠️ يرجى تعبئة الاسم والقسم وكلمة المرور.")
+                else:
+                    managers[s_id]["manager_name"] = new_mgr_name.strip()
+                    managers[s_id]["department"] = new_dept_name.strip()
+                    managers[s_id]["password"] = new_pwd.strip()
+                    save_managers(managers)
+                    sync_to_google_sheets({
+                        "action": "save_manager",
+                        "slot_id": s_id,
+                        "manager_name": new_mgr_name.strip(),
+                        "department": new_dept_name.strip(),
+                        "password": new_pwd.strip()
+                    })
+                    st.success("✅ تم حفظ بياناتك وتحديث كلمة المرور بنجاح!")
+                    st.rerun()
 
 elif st.session_state.hr_unlocked:
     c_hr1, c_hr2 = st.columns([4, 1])
     with c_hr1:
         st.subheader("🛡️ لوحة متابعة الإدارة العليا والموارد البشرية (جميع الأقسام الـ 10)")
     with c_hr2:
-        if st.button("🚪 إغلاق لوحة الإدارة"):
+        if st.button("🚪 إغلاق لوحة الإدارة", use_container_width=True):
             st.session_state.hr_unlocked = False
             st.rerun()
 
@@ -461,14 +540,3 @@ elif st.session_state.hr_unlocked:
             "المدير المباشر": e["manager_name"],
             "اسم الموظف": e["emp_name"],
             "الرقم الوظيفي": e["emp_id"],
-            "المسمى الوظيفي": e["job_title"],
-            "تقييم الموظف (من 5)": e["emp_avg"],
-            "تقييم المدير (من 5)": e["mgr_avg"],
-            "نقاط القوة": e["strengths"],
-            "التوصية": e["recommendation"],
-            "التاريخ": e["eval_date"]
-        } for e in evaluations])
-        st.dataframe(df_all, use_container_width=True)
-
-st.divider()
-st.markdown("<div style='text-align: center; color: #091e42; font-size: 13px; font-weight: 600;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari © 2026 All Rights Reserved</div>", unsafe_allow_html=True)
