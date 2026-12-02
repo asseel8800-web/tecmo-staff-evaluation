@@ -1,7 +1,6 @@
 # ==============================================================================
 # Project: Tecmo Executive 10-Directors Performance Evaluation System
 # Developed & Designed by: Aseel Al-Asmari (تطوير وتصميم: أسيل الأسمري)
-# Copyright (c) 2026 Aseel Al-Asmari. All Rights Reserved.
 # ==============================================================================
 
 import streamlit as st
@@ -10,9 +9,11 @@ import requests
 import json
 import os
 import io
+import base64
 import zipfile
 from datetime import datetime, date
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.drawing.image import Image as XLImage
 
 st.set_page_config(page_title="Tecmo Executive | منظومة تقييم الأداء للمديرين", page_icon="🏛️", layout="wide")
 
@@ -20,7 +21,8 @@ GOOGLE_SHEETS_WEBHOOK_URL = "ضعي_رابط_تطبيق_الويب_هنا"
 
 MANAGERS_FILE = "tecmo_managers_config.json"
 EVALS_FILE = "tecmo_staff_evaluations.json"
-HR_MASTER_PASS = "HR2026"
+LOGO_FILE = "logo.png"
+HR_MASTER_PASS = "HRADMIN"
 
 CRITERIA_LIST = [
     ("1. المعرفة والمهارات الوظيفية | Job Knowledge & Skills", "يُظهر المعرفة والمهارات الفنية المطلوبة لأداء دوره بفعالية."),
@@ -85,19 +87,32 @@ def generate_individual_excel(ev):
         thin_side = Side(style="thin", color="8EA9DB")
         border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
-        ws.merge_cells("A1:D1")
-        ws["A1"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
-        ws["A1"].fill = navy_fill
-        ws["A1"].font = white_bold
-        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
-        ws.row_dimensions[1].height = 35
+        if os.path.exists(LOGO_FILE):
+            ws.row_dimensions[1].height = 55
+            ws.merge_cells("A1:D1")
+            ws["A1"].fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
+            img_xl = XLImage(LOGO_FILE)
+            img_xl.width = 140
+            img_xl.height = 48
+            ws.add_image(img_xl, "A1")
+            title_row = 2
+        else:
+            title_row = 1
 
+        ws.merge_cells(f"A{title_row}:D{title_row}")
+        ws[f"A{title_row}"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
+        ws[f"A{title_row}"].fill = navy_fill
+        ws[f"A{title_row}"].font = white_bold
+        ws[f"A{title_row}"].alignment = Alignment(horizontal="center", vertical="center")
+        ws.row_dimensions[title_row].height = 36
+
+        info_start = title_row + 2
         info_rows = [
             ("اسم الموظف | Employee Name:", ev["emp_name"], "الرقم الوظيفي | Employee No:", ev["emp_id"]),
             ("المسمى الوظيفي | Job Title:", ev["job_title"], "الإدارة / القسم | Department:", ev["department"]),
             ("المدير المباشر | Direct Manager:", ev["manager_name"], "تاريخ التقييم | Date:", ev["eval_date"])
         ]
-        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=3):
+        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=info_start):
             ws.row_dimensions[idx].height = 25
             ws[f"A{idx}"] = l1
             ws[f"B{idx}"] = v1
@@ -113,7 +128,7 @@ def generate_individual_excel(ev):
                 ws[f"{col}{idx}"].alignment = Alignment(horizontal="center", vertical="center")
                 ws[f"{col}{idx}"].border = border_all
 
-        start_tbl = 7
+        start_tbl = info_start + 4
         ws.row_dimensions[start_tbl].height = 30
         headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم المدير المباشر (من 5) | Manager Rating"]
         for c_i, h_text in enumerate(headers, start=1):
@@ -128,8 +143,8 @@ def generate_individual_excel(ev):
             ws.row_dimensions[r_num].height = 32
             ws.cell(row=r_num, column=1, value=idx).alignment = Alignment(horizontal="center", vertical="center")
             ws.cell(row=r_num, column=2, value=crit["title"]).alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
-            ws.cell(row=r_num, column=3, value=f"{crit['emp_score']} من 5").alignment = Alignment(horizontal="center", vertical="center")
-            ws.cell(row=r_num, column=4, value=f"{crit['mgr_score']} من 5").alignment = Alignment(horizontal="center", vertical="center")
+            ws.cell(row=r_num, column=3, value=f"{crit['emp_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
+            ws.cell(row=r_num, column=4, value=f"{crit['mgr_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
             for c_i in range(1, 5):
                 ws.cell(row=r_num, column=c_i).font = regular_font
                 ws.cell(row=r_num, column=c_i).border = border_all
@@ -138,8 +153,8 @@ def generate_individual_excel(ev):
         ws.row_dimensions[fin_row].height = 28
         ws.merge_cells(f"A{fin_row}:B{fin_row}")
         ws[f"A{fin_row}"] = "التقييم النهائي (المتوسط من 5) | Final Evaluation (Out of 5)"
-        ws[f"C{fin_row}"] = f"{ev['emp_avg']} من 5"
-        ws[f"D{fin_row}"] = f"{ev['mgr_avg']} من 5"
+        ws[f"C{fin_row}"] = f"{ev['emp_avg']} / 5"
+        ws[f"D{fin_row}"] = f"{ev['mgr_avg']} / 5"
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}{fin_row}"].fill = gold_fill
             ws[f"{col}{fin_row}"].font = bold_font
@@ -247,38 +262,44 @@ html, body, [class*="css"] { font-family: 'Cairo', sans-serif !important; direct
 }
 
 .criterion-box {
-    background: #FFFFFF;
+    background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-right: 4px solid #1C2541;
-    border-radius: 12px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    margin-bottom: 6px;
 }
 .criterion-title { color: #0B132B; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-.criterion-desc { color: #64748B; font-size: 13px; margin-bottom: 8px; }
+.criterion-desc { color: #64748B; font-size: 13px; }
 
 .score-summary-card {
     background: linear-gradient(135deg, #0B132B 0%, #1E293B 100%);
     border: 1px solid #D4AF37;
     border-radius: 14px;
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     color: #FFFFFF;
 }
-.score-summary-card .num { color: #FACC15; font-size: 28px; font-weight: 800; margin-top: 4px; }
+.score-summary-card .num { color: #FACC15; font-size: 26px; font-weight: 800; margin-top: 4px; }
 
 div[data-testid="stRadio"] > div { flex-direction: row !important; gap: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
+logo_html = ""
+if os.path.exists(LOGO_FILE):
+    with open(LOGO_FILE, "rb") as f_logo:
+        b64_logo = base64.b64encode(f_logo.read()).decode("utf-8")
+    logo_html = f'<img src="data:image/png;base64,{b64_logo}" style="height:56px; background:#FFFFFF; padding:6px 14px; border-radius:10px;" />'
+
+st.markdown(f"""
 <div class="exec-header">
     <div>
         <h1>🏛️ بوابة تقييم الأداء التنفيذية | شركة تكمو (Tecmo)</h1>
-        <p>منظومة مستقلة لإدارات الشركة لتقييم الكفاءات واعتماد تقارير الأداء السنوية</p>
+        <p>منظومة مستقلة لإدارات الشركة لتقييم الكفاءات واعتماد تقارير الأداء الدورية</p>
     </div>
-    <div class="exec-badge">EXECUTIVE PORTAL • 2026</div>
+    <div>{logo_html if logo_html else '<span class="exec-badge">EXECUTIVE PORTAL</span>'}</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -289,6 +310,8 @@ if "active_slot" not in st.session_state:
     st.session_state.active_slot = None
 if "hr_unlocked" not in st.session_state:
     st.session_state.hr_unlocked = False
+if "last_saved_eval" not in st.session_state:
+    st.session_state.last_saved_eval = None
 
 if st.session_state.active_slot is None and not st.session_state.hr_unlocked:
     st.markdown("### 🗂️ بوابات مديري الإدارات والأقسام (10 بوابات مستقلة)")
@@ -321,6 +344,7 @@ if st.session_state.active_slot is None and not st.session_state.hr_unlocked:
                 if st.button("دخول لوحة المدير ➔", key=f"btn_in_{idx}", use_container_width=True):
                     if pwd_try == info["password"]:
                         st.session_state.active_slot = slot_key
+                        st.session_state.last_saved_eval = None
                         st.rerun()
                     else:
                         st.error("كلمة المرور غير صحيحة.")
@@ -344,6 +368,7 @@ elif st.session_state.active_slot is not None:
     with top_c2:
         if st.button("🚪 تسجيل الخروج", use_container_width=True):
             st.session_state.active_slot = None
+            st.session_state.last_saved_eval = None
             st.rerun()
 
     tab_eval, tab_records, tab_settings = st.tabs([
@@ -356,8 +381,9 @@ elif st.session_state.active_slot is not None:
         if not mgr_info["manager_name"] or not mgr_info["department"]:
             st.warning("⚠️ يرجى أولاً إدخال **اسم المدير واسم القسم** من تبويب (⚙️ إعدادات المدير والقسم وكلمة المرور) لتفعيل الاستمارة.")
         else:
-            st.markdown("#### أولاً: بيانات الموظف الأساسية")
-            with st.container(border=True):
+            # استخدام st.form يمنع إعادة تحميل الصفحة عند اختيار الدرجات ويبقيك في نفس المكان
+            with st.form(key=f"eval_form_{s_id}", clear_on_submit=False):
+                st.markdown("#### أولاً: بيانات الموظف الأساسية")
                 c1, c2, c3 = st.columns(3)
                 with c1:
                     emp_name = st.text_input("اسم الموظف | Employee Name *:")
@@ -369,52 +395,38 @@ elif st.session_state.active_slot is not None:
                     st.text_input("المدير المباشر | Direct Manager:", value=mgr_info["manager_name"], disabled=True)
                     eval_date = st.date_input("تاريخ التقييم | Date of Evaluation:", value=date.today())
 
-            st.markdown("#### ثانياً: معايير تقييم الأداء (اختر الدرجة من 1 إلى 5 لكل معيار)")
-            st.caption("1 = ضعيف | 2 = يحتاج تحسين | 3 = يفي بالتوقعات | 4 = جيد جداً | 5 = يفوق التوقعات")
+                st.divider()
+                st.markdown("#### ثانياً: معايير تقييم الأداء (اختر الدرجة من 1 إلى 5 لكل معيار)")
+                st.caption("1 = ضعيف | 2 = يحتاج تحسين | 3 = يفي بالتوقعات | 4 = جيد جداً | 5 = يفوق التوقعات")
 
-            criteria_entries = []
-            for idx, (c_title, c_desc) in enumerate(CRITERIA_LIST, start=1):
-                st.markdown(f"""
-                <div class="criterion-box">
-                    <div class="criterion-title">{c_title}</div>
-                    <div class="criterion-desc">{c_desc}</div>
-                </div>
-                """, unsafe_allow_html=True)
-                sc1, sc2 = st.columns(2)
-                with sc1:
-                    e_score = st.radio(f"تقييم الموظف (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"es_{s_id}_{idx}")
-                with sc2:
-                    m_score = st.radio(f"تقييم المدير المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
-                criteria_entries.append({"title": c_title, "emp_score": e_score, "mgr_score": m_score})
+                criteria_entries = []
+                for idx, (c_title, c_desc) in enumerate(CRITERIA_LIST, start=1):
+                    st.markdown(f"""
+                    <div class="criterion-box">
+                        <div class="criterion-title">{c_title}</div>
+                        <div class="criterion-desc">{c_desc}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    sc1, sc2 = st.columns(2)
+                    with sc1:
+                        e_score = st.radio(f"تقييم الموظف (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"es_{s_id}_{idx}")
+                    with sc2:
+                        m_score = st.radio(f"تقييم المدير المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
+                    criteria_entries.append({"title": c_title, "emp_score": e_score, "mgr_score": m_score})
 
-            emp_avg = round(sum(x["emp_score"] for x in criteria_entries) / 10, 2)
-            mgr_avg = round(sum(x["mgr_score"] for x in criteria_entries) / 10, 2)
+                st.divider()
+                st.markdown("#### ثالثاً: نقاط القوة والتوصية")
+                strengths_txt = st.text_area("نقاط القوة | Strengths *:", placeholder="اكتب أبرز نقاط القوة لدى الموظف...", height=85)
+                recommendation_txt = st.text_area("التوصية | Recommendation *:", placeholder="اكتب توصيتك المباشرة بشأن الموظف...", height=85)
 
-            st.markdown("#### ثالثاً: النتيجة النهائية ونقاط القوة والتوصية")
-            m_col1, m_col2 = st.columns(2)
-            with m_col1:
-                st.markdown(f"""
-                <div class="score-summary-card">
-                    <div style="font-size:14px; color:#CBD5E1;">متوسط تقييم الموظف</div>
-                    <div class="num">{emp_avg} من 5</div>
-                </div>
-                """, unsafe_allow_html=True)
-            with m_col2:
-                st.markdown(f"""
-                <div class="score-summary-card">
-                    <div style="font-size:14px; color:#CBD5E1;">التقييم النهائي المعتمد (المدير المباشر)</div>
-                    <div class="num">{mgr_avg} من 5</div>
-                </div>
-                """, unsafe_allow_html=True)
+                submitted = st.form_submit_button("✅ اعتماد وحفظ تقييم الموظف", type="primary", use_container_width=True)
 
-            st.write("")
-            strengths_txt = st.text_area("نقاط القوة | Strengths *:", placeholder="اكتب أبرز نقاط القوة لدى الموظف...", height=85)
-            recommendation_txt = st.text_area("التوصية | Recommendation *:", placeholder="اكتب توصيتك المباشرة بشأن الموظف...", height=85)
-
-            if st.button("✅ اعتماد وحفظ تقييم الموظف", type="primary", use_container_width=True):
+            if submitted:
                 if not emp_name.strip() or not emp_id.strip() or not job_title.strip():
                     st.error("⚠️ يرجى تعبئة اسم الموظف والرقم الوظيفي والمسمى الوظيفي.")
                 else:
+                    emp_avg = round(sum(x["emp_score"] for x in criteria_entries) / 10, 2)
+                    mgr_avg = round(sum(x["mgr_score"] for x in criteria_entries) / 10, 2)
                     new_eval = {
                         "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
                         "slot_id": s_id,
@@ -432,6 +444,7 @@ elif st.session_state.active_slot is not None:
                     }
                     evaluations.append(new_eval)
                     save_evaluations(evaluations)
+                    st.session_state.last_saved_eval = new_eval
 
                     details_str = " | ".join([f"{c['title'].split('|')[0].strip()}: موظف({c['emp_score']}) / مدير({c['mgr_score']})" for c in criteria_entries])
                     sync_to_google_sheets({
@@ -449,7 +462,35 @@ elif st.session_state.active_slot is not None:
                         "recommendation": recommendation_txt.strip() or "—",
                         "criteria_details": details_str
                     })
-                    st.success(f"🌟 تم اعتماد وحفظ تقييم الموظف **{emp_name.strip()}** بنجاح! انتقل لتبويب (أرشيف التقييمات) لتحميل ملف الإكسل الخاص به.")
+
+            # عرض النتيجة النهائية وزر تحميل الإكسل مباشرةً في نفس المكان بعد الاعتماد
+            if st.session_state.last_saved_eval and st.session_state.last_saved_eval.get("slot_id") == s_id:
+                ev_done = st.session_state.last_saved_eval
+                st.success(f"🌟 تم اعتماد وحفظ تقييم الموظف **{ev_done['emp_name']}** بنجاح في نفس الصفحة!")
+                r_c1, r_c2 = st.columns(2)
+                with r_c1:
+                    st.markdown(f"""
+                    <div class="score-summary-card">
+                        <div style="font-size:14px; color:#CBD5E1;">متوسط تقييم الموظف</div>
+                        <div class="num">{ev_done['emp_avg']} / 5</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                with r_c2:
+                    st.markdown(f"""
+                    <div class="score-summary-card">
+                        <div style="font-size:14px; color:#CBD5E1;">التقييم النهائي المعتمد (المدير المباشر)</div>
+                        <div class="num">{ev_done['mgr_avg']} / 5</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                st.write("")
+                st.download_button(
+                    label=f"📥 تحميل استمارة الإكسل المعتمدة للموظف: {ev_done['emp_name']} (.xlsx)",
+                    data=generate_individual_excel(ev_done),
+                    file_name=f"تقييم_{ev_done['emp_name']}_{ev_done['emp_id']}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"instant_dl_{ev_done['id']}",
+                    use_container_width=True
+                )
     with tab_records:
         my_evals = [e for e in evaluations if str(e.get("slot_id")) == s_id]
         if not my_evals:
@@ -475,7 +516,7 @@ elif st.session_state.active_slot is not None:
                     rc1, rc2 = st.columns([3, 1])
                     with rc1:
                         st.markdown(f"**👤 {ev['emp_name']}** ({ev['job_title']}) — الرقم الوظيفي: `{ev['emp_id']}`")
-                        st.caption(f"📅 التاريخ: {ev['eval_date']} | تقييم الموظف: {ev['emp_avg']} من 5 | **تقييم المدير المعتمد: {ev['mgr_avg']} من 5**")
+                        st.caption(f"📅 التاريخ: {ev['eval_date']} | تقييم الموظف: {ev['emp_avg']} / 5 | **تقييم المدير المعتمد: {ev['mgr_avg']} / 5**")
                         st.write(f"**نقاط القوة:** {ev['strengths']} &nbsp;|&nbsp; **التوصية:** {ev['recommendation']}")
                     with rc2:
                         excel_bytes = generate_individual_excel(ev)
@@ -541,4 +582,4 @@ elif st.session_state.hr_unlocked:
         st.dataframe(df_all, use_container_width=True)
 
 st.divider()
-st.markdown("<div style='text-align: center; color: #0B132B; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari © 2026 All Rights Reserved</div>", unsafe_allow_html=True)
+st.markdown("<div style='text-align: center; color: #0B132B; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
