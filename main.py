@@ -41,12 +41,7 @@ def load_managers():
             return json.load(f)
     default_mgrs = {}
     for i in range(1, 11):
-        default_mgrs[str(i)] = {
-            "slot_id": str(i),
-            "manager_name": "",
-            "department": "",
-            "password": f"TECMO{i}"
-        }
+        default_mgrs[str(i)] = {"slot_id": str(i), "manager_name": "", "department": "", "password": f"TECMO{i}"}
     save_managers(default_mgrs)
     return default_mgrs
 
@@ -70,7 +65,6 @@ def sync_to_google_sheets(payload):
             requests.post(GOOGLE_SHEETS_WEBHOOK_URL, json=payload, timeout=8)
         except Exception:
             pass
-
 def generate_individual_excel(ev):
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
@@ -84,12 +78,10 @@ def generate_individual_excel(ev):
         sub_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
         gray_fill = PatternFill(start_color="F2F4F8", end_color="F2F4F8", fill_type="solid")
         gold_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
-        
         white_bold = Font(color="FFFFFF", bold=True, size=13)
         header_bold = Font(color="0B132B", bold=True, size=11)
         regular_font = Font(color="000000", size=11)
         bold_font = Font(color="000000", bold=True, size=11)
-        
         thin_side = Side(style="thin", color="8EA9DB")
         border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
@@ -123,7 +115,7 @@ def generate_individual_excel(ev):
 
         start_tbl = 7
         ws.row_dimensions[start_tbl].height = 30
-        headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم الرئيس المباشر (من 5) | Manager Rating"]
+        headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم المدير المباشر (من 5) | Manager Rating"]
         for c_i, h_text in enumerate(headers, start=1):
             cell = ws.cell(row=start_tbl, column=c_i, value=h_text)
             cell.fill = sub_fill
@@ -146,9 +138,6 @@ def generate_individual_excel(ev):
         ws.row_dimensions[fin_row].height = 28
         ws.merge_cells(f"A{fin_row}:B{fin_row}")
         ws[f"A{fin_row}"] = "التقييم النهائي (المتوسط من 5) | Final Evaluation (Out of 5)"
-        ws[f"A{fin_row}"].fill = gold_fill
-        ws[f"A{fin_row}"].font = bold_font
-        ws[f"A{fin_row}"].alignment = Alignment(horizontal="right", vertical="center")
         ws[f"C{fin_row}"] = f"{ev['emp_avg']} من 5"
         ws[f"D{fin_row}"] = f"{ev['mgr_avg']} من 5"
         for col in ["A", "B", "C", "D"]:
@@ -197,6 +186,10 @@ def generate_individual_excel(ev):
 
         ws.column_dimensions["A"].width = 24
         ws.column_dimensions["B"].width = 48
+        ws.column_dimensions["C"].width = 26
+        ws.column_dimensions["D"].width = 28
+
+    return output.getvalue()
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
@@ -239,7 +232,6 @@ html, body, [class*="css"] { font-family: 'Cairo', sans-serif !important; direct
     padding: 18px 20px;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     margin-bottom: 8px;
-    transition: all 0.2s ease;
 }
 .mgr-card-active {
     border-top: 4px solid #D4AF37;
@@ -342,7 +334,6 @@ if st.session_state.active_slot is None and not st.session_state.hr_unlocked:
                 st.rerun()
             else:
                 st.error("رمز غير صحيح.")
-
 elif st.session_state.active_slot is not None:
     s_id = st.session_state.active_slot
     mgr_info = managers[s_id]
@@ -360,6 +351,7 @@ elif st.session_state.active_slot is not None:
         "📂 أرشيف التقييمات وملفات الإكسل الفردية",
         "⚙️ إعدادات المدير والقسم وكلمة المرور"
     ])
+
     with tab_eval:
         if not mgr_info["manager_name"] or not mgr_info["department"]:
             st.warning("⚠️ يرجى أولاً إدخال **اسم المدير واسم القسم** من تبويب (⚙️ إعدادات المدير والقسم وكلمة المرور) لتفعيل الاستمارة.")
@@ -392,7 +384,7 @@ elif st.session_state.active_slot is not None:
                 with sc1:
                     e_score = st.radio(f"تقييم الموظف (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"es_{s_id}_{idx}")
                 with sc2:
-                    m_score = st.radio(f"تقييم الرئيس المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
+                    m_score = st.radio(f"تقييم المدير المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
                 criteria_entries.append({"title": c_title, "emp_score": e_score, "mgr_score": m_score})
 
             emp_avg = round(sum(x["emp_score"] for x in criteria_entries) / 10, 2)
@@ -410,7 +402,7 @@ elif st.session_state.active_slot is not None:
             with m_col2:
                 st.markdown(f"""
                 <div class="score-summary-card">
-                    <div style="font-size:14px; color:#CBD5E1;">التقييم النهائي المعتمد (الرئيس المباشر)</div>
+                    <div style="font-size:14px; color:#CBD5E1;">التقييم النهائي المعتمد (المدير المباشر)</div>
                     <div class="num">{mgr_avg} من 5</div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -458,7 +450,6 @@ elif st.session_state.active_slot is not None:
                         "criteria_details": details_str
                     })
                     st.success(f"🌟 تم اعتماد وحفظ تقييم الموظف **{emp_name.strip()}** بنجاح! انتقل لتبويب (أرشيف التقييمات) لتحميل ملف الإكسل الخاص به.")
-
     with tab_records:
         my_evals = [e for e in evaluations if str(e.get("slot_id")) == s_id]
         if not my_evals:
@@ -535,11 +526,6 @@ elif st.session_state.hr_unlocked:
         st.info("لا توجد تقييمات مسجلة من المديرين حتى الآن.")
     else:
         df_all = pd.DataFrame([{
-            "البوابة": f"#{e['slot_id']}",
-            "القسم": e["department"],
-            "المدير المباشر": e["manager_name"],
-            "اسم الموظف": e["emp_name"],
-            "الرقم الوظيفي": e["emp_id"],
             "البوابة": f"#{e['slot_id']}",
             "القسم": e["department"],
             "المدير المباشر": e["manager_name"],
