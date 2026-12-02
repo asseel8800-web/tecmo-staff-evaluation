@@ -9,15 +9,17 @@ import requests
 import json
 import os
 import io
+import math
 import base64
 import zipfile
 from datetime import datetime, date
+from PIL import Image, ImageDraw
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.drawing.image import Image as XLImage
 
 st.set_page_config(
     page_title="Tecmo | منظومة تقييم الأداء الوظيفي",
-    page_icon="📋",
+    page_icon="⚙️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -28,14 +30,58 @@ MANAGERS_FILE = "tecmo_managers_config.json"
 EVALS_FILE = "tecmo_staff_evaluations.json"
 HR_MASTER_PASS = "HRADMIN"
 
-def get_logo_path():
-    for fname in ["logo.png", "logo.jpg", "logo.jpeg", "Logo.png", "LOGO.png"]:
-        if os.path.exists(fname):
-            return fname
-    for f in os.listdir("."):
-        if f.lower().endswith((".png", ".jpg", ".jpeg")) and "logo" in f.lower():
-            return f
-    return None
+def build_official_ta_logo():
+    logo_path = "tecmo_ta_official_logo.png"
+    if os.path.exists(logo_path):
+        return logo_path
+
+    size = 400
+    c = size // 2
+    navy = (30, 43, 143, 255)
+    white = (255, 255, 255, 255)
+
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(img)
+
+    # الدائرة الخارجية البيضاء مع الإطار الأزرق
+    draw.ellipse([10, 10, size - 10, size - 10], fill=white, outline=navy, width=14)
+
+    # أسنان الترس الخارجية (24 سناً)
+    num_teeth = 24
+    r_outer = 166
+    r_root = 142
+    for i in range(num_teeth):
+        a1 = math.radians(i * (360 / num_teeth) - 4.2)
+        a2 = math.radians(i * (360 / num_teeth) + 4.2)
+        a3 = math.radians((i + 0.5) * (360 / num_teeth) - 3.5)
+        a4 = math.radians((i + 0.5) * (360 / num_teeth) + 3.5)
+        pts = [
+            (c + r_root * math.cos(a1), c + r_root * math.sin(a1)),
+            (c + r_outer * math.cos(a1), c + r_outer * math.sin(a1)),
+            (c + r_outer * math.cos(a2), c + r_outer * math.sin(a2)),
+            (c + r_root * math.cos(a2), c + r_root * math.sin(a2)),
+            (c + r_root * math.cos(a3), c + r_root * math.sin(a3)),
+            (c + r_root * math.cos(a4), c + r_root * math.sin(a4)),
+        ]
+        draw.polygon(pts, fill=navy)
+
+    # جسم الترس الدائري والفتحة الداخلية البيضاء
+    draw.ellipse([c - r_root, c - r_root, c + r_root, c + r_root], fill=navy)
+    r_inner = 112
+    draw.ellipse([c - r_inner, c - r_inner, c + r_inner, c + r_inner], fill=white)
+
+    # رسم أحرف TA المائلة بدقة هندسية مطابقة للشعار
+    # شريط T الأفقي العلوي الممتد فوق A
+    draw.polygon([(118, 152), (274, 152), (270, 174), (114, 174)], fill=navy)
+    # عمود T المائل
+    draw.polygon([(148, 172), (174, 172), (156, 250), (130, 250)], fill=navy)
+    # حرف A المائل
+    draw.polygon([(216, 172), (246, 172), (264, 250), (238, 250), (233, 232), (199, 232), (190, 250), (165, 250)], fill=navy)
+    # المثلث الداخلي الأبيض لحرف A
+    draw.polygon([(224, 192), (230, 215), (208, 215)], fill=white)
+
+    img.save(logo_path, "PNG")
+    return logo_path
 
 CRITERIA_LIST = [
     ("1. المعرفة والمهارات الوظيفية | Job Knowledge & Skills", "يُظهر المعرفة والمهارات الفنية المطلوبة لأداء دوره بفعالية."),
@@ -45,7 +91,7 @@ CRITERIA_LIST = [
     ("5. العمل الجماعي والتعاون | Teamwork & Collaboration", "يعمل بروح الفريق ويساهم في خلق بيئة عمل إيجابية."),
     ("6. حل المشكلات والمبادرة | Problem-Solving & Initiative", "يُظهر القدرة على معالجة التحديات واتخاذ المبادرة والابتكار."),
     ("7. القدرة على التكيف والمرونة | Adaptability & Flexibility", "يتكيف بمرونة مع تغييرات العمل ويتحمل المسؤوليات الجديدة."),
-    ("8. الاعتمادية والانضباط | Dependability & Punctuality", "موثوق به في إنجاز الأعمال والالتزام بالمواعيد الحضور."),
+    ("8. الاعتمادية والانضباط | Dependability & Punctuality", "موثوق به في إنجاز الأعمال والالتزام بمواعيد الحضور."),
     ("9. الالتزام بأنظمة وسياسات الشركة | Observing Company Policies", "يلتزم بلوائح الشركة ومعايير الأمن والسلامة ويحافظ على ممتلكاتها."),
     ("10. تحمل المسؤولية والتطوير المستمر | Responsibility & Development", "القدرة على العمل دون مراقبة مستمرة والسعي لتطوير مستوى الأداء.")
 ]
@@ -89,7 +135,7 @@ def generate_individual_excel(ev):
             del wb["Sheet"]
         ws.views.sheetView[0].rightToLeft = True
 
-        # ضبط إعدادات الطباعة لتكون صفحة واحدة بالضبط (Fit to 1 Page Wide by 1 Page Tall)
+        # ضبط الطباعة في صفحة واحدة بالضبط بدون قص
         ws.sheet_properties.pageSetUpPr.fitToPage = True
         ws.page_setup.fitToWidth = 1
         ws.page_setup.fitToHeight = 1
@@ -100,44 +146,40 @@ def generate_individual_excel(ev):
         ws.page_margins.top = 0.4
         ws.page_margins.bottom = 0.4
 
-        header_fill = PatternFill(start_color="0F766E", end_color="0F766E", fill_type="solid")
-        sub_fill = PatternFill(start_color="CCFBF1", end_color="CCFBF1", fill_type="solid")
+        navy_fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+        sub_fill = PatternFill(start_color="E0E7FF", end_color="E0E7FF", fill_type="solid")
         gray_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
         gold_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
         white_bold = Font(color="FFFFFF", bold=True, size=13)
-        header_bold = Font(color="115E59", bold=True, size=11)
+        header_bold = Font(color="1E2B8F", bold=True, size=11)
         regular_font = Font(color="0F172A", size=11)
         bold_font = Font(color="0F172A", bold=True, size=11)
         thin_side = Side(style="thin", color="94A3B8")
         border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
 
-        logo_path = get_logo_path()
-        if logo_path:
-            ws.row_dimensions[1].height = 56
-            ws.merge_cells("A1:D1")
-            ws["A1"].fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
-            img_xl = XLImage(logo_path)
-            img_xl.width = 145
-            img_xl.height = 50
-            ws.add_image(img_xl, "A1")
-            title_row = 2
-        else:
-            title_row = 1
+        # وضع شعار TA الرسمي في أعلى استمارة الإكسل
+        logo_file = build_official_ta_logo()
+        ws.row_dimensions[1].height = 68
+        ws.merge_cells("A1:D1")
+        ws["A1"].fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
+        img_xl = XLImage(logo_file)
+        img_xl.width = 76
+        img_xl.height = 76
+        ws.add_image(img_xl, "A1")
 
-        ws.merge_cells(f"A{title_row}:D{title_row}")
-        ws[f"A{title_row}"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
-        ws[f"A{title_row}"].fill = header_fill
-        ws[f"A{title_row}"].font = white_bold
-        ws[f"A{title_row}"].alignment = Alignment(horizontal="center", vertical="center")
-        ws.row_dimensions[title_row].height = 36
+        ws.merge_cells("A2:D2")
+        ws["A2"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
+        ws["A2"].fill = navy_fill
+        ws["A2"].font = white_bold
+        ws["A2"].alignment = Alignment(horizontal="center", vertical="center")
+        ws.row_dimensions[2].height = 36
 
-        info_start = title_row + 2
         info_rows = [
             ("اسم الموظف | Employee Name:", ev["emp_name"], "الرقم الوظيفي | Employee No:", ev["emp_id"]),
             ("المسمى الوظيفي | Job Title:", ev["job_title"], "الإدارة / القسم | Department:", ev["department"]),
             ("المدير المباشر | Direct Manager:", ev["manager_name"], "تاريخ التقييم | Date:", ev["eval_date"])
         ]
-        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=info_start):
+        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=4):
             ws.row_dimensions[idx].height = 28
             ws[f"A{idx}"] = l1
             ws[f"B{idx}"] = v1
@@ -153,7 +195,7 @@ def generate_individual_excel(ev):
                 ws[f"{col}{idx}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
                 ws[f"{col}{idx}"].border = border_all
 
-        start_tbl = info_start + 4
+        start_tbl = 8
         ws.row_dimensions[start_tbl].height = 32
         headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم المدير المباشر (من 5) | Manager Rating"]
         for c_i, h_text in enumerate(headers, start=1):
@@ -215,7 +257,6 @@ def generate_individual_excel(ev):
         for col in ["B", "C", "D"]:
             ws[f"{col}{rec_row}"].border = border_all
 
-        # صف التواقيع بارتفاع وعرض كافيين تماماً لمنع أي قص للنص
         sig_row = rec_row + 2
         ws.row_dimensions[sig_row].height = 48
         ws.merge_cells(f"A{sig_row}:B{sig_row}")
@@ -229,7 +270,6 @@ def generate_individual_excel(ev):
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}{sig_row}"].border = border_all
 
-        # توسيع الأعمدة لمنع قص النصوص
         ws.column_dimensions["A"].width = 30
         ws.column_dimensions["B"].width = 50
         ws.column_dimensions["C"].width = 28
@@ -248,7 +288,6 @@ if "last_saved_eval" not in st.session_state:
 
 is_logged_in = (st.session_state.active_slot is not None) or st.session_state.hr_unlocked
 
-# إخفاء القائمة الجانبية تلقائياً بمجرد تسجيل دخول المدير أو الإدارة العليا
 hide_sidebar_css = """
 section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {
     display: none !important;
@@ -265,16 +304,17 @@ st.markdown(f"""
 @import url('https://googleapis.com');
 html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; direction: rtl; text-align: right; }}
 .stApp {{ background-color: #F8FAFC; }}
+.block-container {{ padding-top: 3.5rem !important; }}
 {hide_sidebar_css}
 
 .top-navbar {{
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-right: 6px solid #0F766E;
+    border-right: 6px solid #1E2B8F;
     border-radius: 16px;
-    padding: 20px 28px;
+    padding: 18px 28px;
     margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 4px 20px rgba(30, 43, 143, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -292,12 +332,12 @@ html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; dir
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
     margin-bottom: 20px;
 }}
-.welcome-hero h2 {{ color: #0F766E !important; font-size: 22px; font-weight: 800; margin-bottom: 12px; }}
+.welcome-hero h2 {{ color: #1E2B8F !important; font-size: 22px; font-weight: 800; margin-bottom: 12px; }}
 .welcome-hero p {{ color: #334155 !important; font-size: 16px; line-height: 1.8; margin-bottom: 14px; }}
 
 .info-pillar {{
-    background: #F1F5F9;
-    border-right: 4px solid #0F766E;
+    background: #EEF2FF;
+    border-right: 4px solid #1E2B8F;
     border-radius: 10px;
     padding: 16px 20px;
     height: 100%;
@@ -308,7 +348,7 @@ html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; dir
 .criterion-card {{
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-right: 4px solid #0F766E;
+    border-right: 4px solid #1E2B8F;
     border-radius: 10px;
     padding: 12px 16px;
     margin-top: 10px;
@@ -319,26 +359,22 @@ html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; dir
 
 .result-card {{
     background: #FFFFFF;
-    border: 2px solid #0F766E;
+    border: 2px solid #1E2B8F;
     border-radius: 14px;
     padding: 16px;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
+    box-shadow: 0 4px 12px rgba(30, 43, 143, 0.08);
 }}
 .result-card .label {{ color: #475569; font-size: 14px; font-weight: 600; }}
-.result-card .val {{ color: #0F766E; font-size: 28px; font-weight: 800; margin-top: 4px; }}
+.result-card .val {{ color: #1E2B8F; font-size: 28px; font-weight: 800; margin-top: 4px; }}
 
 div[data-testid="stRadio"] > div {{ flex-direction: row !important; gap: 10px; }}
 </style>
 """, unsafe_allow_html=True)
 
-logo_path = get_logo_path()
-logo_html = ""
-if logo_path:
-    with open(logo_path, "rb") as f_logo:
-        b64_logo = base64.b64encode(f_logo.read()).decode("utf-8")
-    ext = "png" if logo_path.lower().endswith("png") else "jpeg"
-    logo_html = f'<img src="data:image/{ext};base64,{b64_logo}" style="height:58px; object-fit:contain;" />'
+official_logo_path = build_official_ta_logo()
+with open(official_logo_path, "rb") as f_logo:
+    b64_ta_logo = base64.b64encode(f_logo.read()).decode("utf-8")
 
 st.markdown(f"""
 <div class="top-navbar">
@@ -346,11 +382,12 @@ st.markdown(f"""
         <h1>منظومة تقييم الأداء الوظيفي | شركة تكمو (Tecmo)</h1>
         <p>بوابة إلكترونية موحدة لقياس كفاءة الأداء وتطوير الكوادر البشرية</p>
     </div>
-    <div>{logo_html}</div>
+    <div>
+        <img src="data:image/png;base64,{b64_ta_logo}" style="height:68px; width:68px; object-fit:contain;" />
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
-# القائمة الجانبية تظهر فقط قبل تسجيل الدخول
 if not is_logged_in:
     with st.sidebar:
         st.markdown("### 🗂️ بوابة دخول المديرين")
@@ -390,8 +427,6 @@ if not is_logged_in:
                 else:
                     st.error("كلمة المرور غير صحيحة.")
 
-# الواجهة الرئيسية التعريفية قبل تسجيل الدخول
-if not is_logged_in:
     st.markdown("""
     <div class="welcome-hero">
         <h2>مرحباً بكم في منظومة تقييم الأداء الوظيفي لشركة تكمو (Tecmo)</h2>
@@ -399,7 +434,7 @@ if not is_logged_in:
             تم تطوير هذه المنصة لتكون المرجع الرسمي والمعتمد لتقييم أداء الموظفين في مختلف إدارات وأقسام الشركة،
             بهدف تعزيز الشفافية، وتوحيد معايير قياس الكفاءة، وتوثيق نقاط القوة والتوصيات التطويرية لكل موظف بدقة وموضوعية.
         </p>
-        <p style="color:#0F766E !important; font-weight:700;">
+        <p style="color:#1E2B8F !important; font-weight:700;">
             👈 للبدء: يرجى فتح القائمة الجانبية واختيار بوابة إدارتك ثم إدخال كلمة المرور الخاصة بك.
         </p>
     </div>
@@ -424,7 +459,7 @@ if not is_logged_in:
         st.markdown("""
         <div class="info-pillar">
             <h4>3. تقارير معتمدة وجاهزة للطباعة</h4>
-            <p>إصدار استمارة Excel مستقلة ومنسقة لكل موظف فور اعتماد التقييم، متضمنة النتيجة النهائية وخانات التواقيع.</p>
+            <p>إصدار استمارة Excel مستقلة ومنسقة لكل موظف فور اعتماد التقييم، متضمنة الشعار الرسمي وخانات التواقيع.</p>
         </div>
         """, unsafe_allow_html=True)
 elif st.session_state.active_slot is not None:
@@ -630,17 +665,14 @@ elif st.session_state.hr_unlocked:
             st.session_state.hr_unlocked = False
             st.rerun()
 
-    with st.expander("🖼️ رفع أو تحديث شعار الشركة (Logo) للموقع وملفات الإكسل"):
-        up_logo = st.file_uploader("اختر صورة الشعار (PNG أو JPG):", type=["png", "jpg", "jpeg"])
-        if up_logo is not None:
-            with open("logo.png", "wb") as f_out:
-                f_out.write(up_logo.read())
-            st.success("تم حفظ الشعار بنجاح! سيظهر الآن في أعلى الموقع وفي كل ملف إكسل.")
-            st.rerun()
-
     if not evaluations:
         st.info("لا توجد تقييمات مسجلة من المديرين حتى الآن.")
     else:
+        if st.button("🗑️ مسح التقييمات التجريبية السابقة"):
+            save_evaluations([])
+            st.success("تم تنظيف الجدول بنجاح.")
+            st.rerun()
+
         df_all = pd.DataFrame([{
             "البوابة": f"#{e['slot_id']}",
             "القسم": e["department"],
