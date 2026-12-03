@@ -765,4 +765,189 @@ elif st.session_state.active_slot is not None:
                         "recommendation": recommendation_txt.strip() or "—"
                     }
                     evaluations.append(new_eval)
-                    save_evaluations(evaluations
+                                      save_evaluations(evaluations)
+                    st.session_state.last_saved_eval = new_eval
+
+                    details_str = " | ".join([f"{c['title'].split('|')[0].strip()}: موظف({c['emp_score']}) / مدير({c['mgr_score']})" for c in criteria_entries])
+                    sync_to_google_sheets({
+                        "action": "save_eval",
+                        "eval_date": str(eval_date),
+                        "slot_id": s_id,
+                        "department": mgr_info["department"],
+                        "manager_name": mgr_info["manager_name"],
+                        "emp_name": emp_name.strip(),
+                        "emp_id": emp_id.strip(),
+                        "job_title": job_title.strip(),
+                        "emp_avg": emp_avg,
+                        "mgr_avg": mgr_avg,
+                        "strengths": strengths_txt.strip() or "—",
+                        "recommendation": recommendation_txt.strip() or "—",
+                        "criteria_details": details_str
+                    })
+
+            if st.session_state.last_saved_eval and st.session_state.last_saved_eval.get("slot_id") == s_id:
+                ev_done = st.session_state.last_saved_eval
+                st.success(f"تم اعتماد وحفظ تقييم الموظف **{ev_done['emp_name']}** بنجاح.")
+                r_c1, r_c2 = st.columns(2)
+                with r_c1:
+                    st.markdown(f"""
+                    <div class="result-card">
+                        <div class="label">متوسط تقييم الموظف</div>
+                        <div class="val">{ev_done['emp_avg']} / 5</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                with r_c2:
+                    st.markdown(f"""
+                    <div class="result-card">
+                        <div class="label">التقييم النهائي المعتمد (المدير المباشر)</div>
+                        <div class="val">{ev_done['mgr_avg']} / 5</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                st.write("")
+                st.download_button(
+                    label=f"تحميل استمارة الإكسل المعتمدة للموظف: {ev_done['emp_name']} (.xlsx)",
+                    data=generate_individual_excel(ev_done),
+                    file_name=f"تقييم_{ev_done['emp_name']}_{ev_done['emp_id']}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"instant_dl_{ev_done['id']}",
+                    use_container_width=True
+                )
+
+    with tab_emp_list:
+        st.subheader(f"👥 موظفو قسم: {mgr_info['department'] or 'القسم'} ({len(dept_employees)} موظف)")
+        with st.container(border=True):
+            st.markdown("#### ➕ إضافة موظف جديد للقائمة")
+            c_add1, c_add2, c_add3 = st.columns(3)
+            with c_add1:
+                new_e_name = st.text_input("اسم الموظف الكامل *:", key=f"add_en_{s_id}")
+            with c_add2:
+                new_e_id = st.text_input("الرقم الوظيفي *:", key=f"add_ei_{s_id}")
+            with c_add3:
+                new_e_job = st.text_input("المسمى الوظيفي *:", key=f"add_ej_{s_id}")
+            if st.button("إضافة الموظف للقائمة", type="primary"):
+                if not new_e_name.strip() or not new_e_id.strip() or not new_e_job.strip():
+                    st.error("يرجى تعبئة الاسم والرقم الوظيفي والمسمى الوظيفي.")
+                else:
+                    dept_employees.append({
+                        "emp_name": new_e_name.strip(),
+                        "emp_id": new_e_id.strip(),
+                        "job_title": new_e_job.strip()
+                    })
+                    all_employees[s_id] = dept_employees
+                    save_employees(all_employees)
+                    sync_to_google_sheets({
+                        "action": "save_employees",
+                        "slot_id": s_id,
+                        "department": mgr_info["department"],
+                        "employees": dept_employees
+                    })
+                    st.success(f"تمت إضافة **{new_e_name.strip()}** بنجاح.")
+                    st.rerun()
+
+        st.divider()
+        for idx_e, emp_item in enumerate(dept_employees):
+            ec1, ec2 = st.columns([5, 1])
+            with ec1:
+                st.write(f"**{idx_e + 1}. {emp_item['emp_name']}** — الرقم الوظيفي: `{emp_item['emp_id']}` — المسمى: {emp_item['job_title']}")
+            with ec2:
+                if st.button("حذف", key=f"del_emp_list_{s_id}_{idx_e}"):
+                    dept_employees.pop(idx_e)
+                    all_employees[s_id] = dept_employees
+                    save_employees(all_employees)
+                    sync_to_google_sheets({
+                        "action": "save_employees",
+                        "slot_id": s_id,
+                        "department": mgr_info["department"],
+                        "employees": dept_employees
+                    })
+                    st.rerun()
+
+    with tab_records:
+        my_evals = [e for e in evaluations if str(e.get("slot_id")) == s_id]
+        if not my_evals:
+            st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن.")
+        else:
+            st.success(f"إجمالي الموظفين المقيّمين في قسم **{mgr_info['department']}**: **{len(my_evals)}**")
+            zip_buffer = io.BytesIO()
+            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+                for ev in my_evals:
+                    safe_name = f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx".replace(" ", "_")
+                    zf.writestr(safe_name, generate_individual_excel(ev))
+            st.download_button(
+                label="تحميل جميع ملفات القسم دفعة واحدة (ملف إكسل مستقل لكل موظف - ZIP)",
+                data=zip_buffer.getvalue(),
+                file_name=f"تقييمات_{mgr_info['department']}.zip",
+                mime="application/zip"
+            )
+            st.divider()
+            for ev in reversed(my_evals):
+                with st.container(border=True):
+                    rc1, rc2 = st.columns([3, 1])
+                    with rc1:
+                        st.markdown(f"**{ev['emp_name']}** ({ev['job_title']}) — الرقم الوظيفي: `{ev['emp_id']}`")
+                        st.caption(f"التاريخ: {ev['eval_date']} | تقييم الموظف: {ev['emp_avg']} / 5 | **تقييم المدير المعتمد: {ev['mgr_avg']} / 5**")
+                        st.write(f"**نقاط القوة:** {ev['strengths']} &nbsp;|&nbsp; **التوصية:** {ev['recommendation']}")
+                    with rc2:
+                        excel_bytes = generate_individual_excel(ev)
+                        st.download_button(
+                            label="تحميل إكسل الموظف",
+                            data=excel_bytes,
+                            file_name=f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx",
+                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            key=f"dl_emp_{ev['id']}",
+                            use_container_width=True
+                        )
+
+    with tab_settings:
+        st.subheader("إعدادات المدير والقسم وكلمة المرور")
+        with st.container(border=True):
+            new_mgr_name = st.text_input("اسم المدير المباشر:", value=mgr_info["manager_name"])
+            new_dept_name = st.text_input("اسم القسم / الإدارة:", value=mgr_info["department"])
+            new_pwd = st.text_input("كلمة المرور الخاصة ببوابتك:", value=mgr_info["password"], type="password")
+            if st.button("حفظ وتحديث الإعدادات", type="primary"):
+                if not new_mgr_name.strip() or not new_dept_name.strip() or not new_pwd.strip():
+                    st.error("يرجى تعبئة الاسم والقسم وكلمة المرور.")
+                else:
+                    managers[s_id]["manager_name"] = new_mgr_name.strip()
+                    managers[s_id]["department"] = new_dept_name.strip()
+                    managers[s_id]["password"] = new_pwd.strip()
+                    save_managers(managers)
+                    sync_to_google_sheets({
+                        "action": "save_manager",
+                        "slot_id": s_id,
+                        "manager_name": new_mgr_name.strip(),
+                        "department": new_dept_name.strip(),
+                        "password": new_pwd.strip()
+                    })
+                    st.success("تم حفظ بياناتك وتحديث كلمة المرور بنجاح.")
+                    st.rerun()
+
+elif st.session_state.hr_unlocked:
+    c_hr1, c_hr2 = st.columns([4, 1])
+    with c_hr1:
+        st.subheader("لوحة متابعة الإدارة العليا والموارد البشرية")
+    with c_hr2:
+        if st.button("إغلاق لوحة الإدارة", use_container_width=True):
+            st.session_state.hr_unlocked = False
+            st.rerun()
+
+    if not evaluations:
+        st.info("لا توجد تقييمات مسجلة من المديرين حتى الآن.")
+    else:
+        df_all = pd.DataFrame([{
+            "البوابة": f"#{e['slot_id']}",
+            "القسم": e["department"],
+            "المدير المباشر": e["manager_name"],
+            "اسم الموظف": e["emp_name"],
+            "الرقم الوظيفي": e["emp_id"],
+            "المسمى الوظيفي": e["job_title"],
+            "تقييم الموظف (من 5)": e["emp_avg"],
+            "تقييم المدير (من 5)": e["mgr_avg"],
+            "نقاط القوة": e["strengths"],
+            "التوصية": e["recommendation"],
+            "التاريخ": e["eval_date"]
+        } for e in evaluations])
+        st.dataframe(df_all, use_container_width=True)
+
+st.divider()
+st.markdown("<div style='text-align: center; color: #475569; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
