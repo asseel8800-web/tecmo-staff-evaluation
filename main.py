@@ -603,3 +603,86 @@ def main():
                 file_name=f"Tecmo_Evaluation_{rec['emp_id']}.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             )
+
+
+    elif role == "hr":
+        st.title("لوحة تحكم إدارة الموارد البشرية (HR Master Control)")
+
+        tab1, tab2, tab3 = st.tabs(["إعدادات المديرين والبوابات الـ 10", "إدارة وتوزيع الموظفين", "سجلات التقييم والتقارير"])
+
+        with tab1:
+            st.subheader("تخصيص أسماء المديرين والأقسام وكلمات المرور للبوابات الـ 10")
+            updated_mgrs = {}
+            for sid in [str(i) for i in range(1, 11)]:
+                with st.expander(f"بوابة رقم {sid}: {managers_db[sid].get('department') or 'غير محدد'}"):
+                    c1, c2, c3 = st.columns(3)
+                    with c1:
+                        m_name = st.text_input(f"اسم المدير {sid}", value=managers_db[sid].get("manager_name", ""), key=f"mname_{sid}")
+                    with c2:
+                        m_dept = st.text_input(f"اسم القسم / الإدارة {sid}", value=managers_db[sid].get("department", ""), key=f"mdept_{sid}")
+                    with c3:
+                        m_pwd = st.text_input(f"كلمة المرور {sid}", value=managers_db[sid].get("password", ""), key=f"mpwd_{sid}", type="password")
+                    updated_mgrs[sid] = {
+                        "slot_id": sid,
+                        "manager_name": m_name,
+                        "department": m_dept,
+                        "password": m_pwd
+                    }
+            if st.button("حفظ إعدادات البوابات"):
+                save_managers(updated_mgrs)
+                st.success("تم حفظ إعدادات البوابات والمديرين بنجاح.")
+
+        with tab2:
+            st.subheader("إضافة أو تعديل موظف في البوابات")
+            target_slot = st.selectbox("اختر البوابة:", options=[str(i) for i in range(1, 11)], format_func=lambda x: managers_db[x].get("department") or f"بوابة {x}")
+            col_a, col_b, col_c = st.columns(3)
+            with col_a:
+                new_eid = st.text_input("الرقم الوظيفي الجديد")
+            with col_b:
+                new_ename = st.text_input("اسم الموظف الكامل")
+            with col_c:
+                new_job = st.text_input("المسمى الوظيفي")
+
+            if st.button("إضافة الموظف للبوابة"):
+                if new_eid and new_ename:
+                    if target_slot not in employees_db:
+                        employees_db[target_slot] = []
+                    employees_db[target_slot].append({
+                        "emp_id": new_eid,
+                        "emp_name": new_ename,
+                        "job_title": new_job
+                    })
+                    save_employees(employees_db)
+                    st.success(f"تمت إضافة الموظف {new_ename} بنجاح.")
+                else:
+                    st.error("يرجى إدخال الرقم الوظيفي واسم الموظف على الأقل.")
+
+        with tab3:
+            st.subheader("سجلات التقييم المعتمدة وتصدير ملفات Excel")
+            if not evals_db:
+                st.info("لا توجد تقييمات مسجلة حتى الآن.")
+            else:
+                df_evals = pd.DataFrame([{
+                    "تاريخ التقييم": x["eval_date"],
+                    "القسم": x["department"],
+                    "اسم الموظف": x["emp_name"],
+                    "الرقم الوظيفي": x["emp_id"],
+                    "متوسط تقييم المدير": x["mgr_avg"]
+                } for x in evals_db])
+                st.dataframe(df_evals, use_container_width=True)
+
+                st.markdown("### تحميل نموذج Excel لأي موظف:")
+                eval_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['eval_date']}": e for e in evals_db}
+                chosen_eval_label = st.selectbox("اختر التقييم للتحميل:", options=list(eval_options.keys()))
+                chosen_eval = eval_options[chosen_eval_label]
+
+                excel_bytes = generate_individual_excel(chosen_eval)
+                st.download_button(
+                    label="📥 تحميل تقييم الموظف بصيغة Excel (A4)",
+                    data=excel_bytes,
+                    file_name=f"Tecmo_Evaluation_{chosen_eval['emp_id']}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                )
+
+if __name__ == "__main__":
+    main()
