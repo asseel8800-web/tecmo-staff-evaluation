@@ -26,9 +26,9 @@ st.set_page_config(
 
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
 
-MANAGERS_FILE = "tecmo_managers_v7.json"
-EVALS_FILE = "tecmo_staff_evaluations_v7.json"
-EMPLOYEES_FILE = "tecmo_employees_v7.json"
+MANAGERS_FILE = "tecmo_managers_final.json"
+EVALS_FILE = "tecmo_staff_evaluations_final.json"
+EMPLOYEES_FILE = "tecmo_employees_final.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
@@ -471,35 +471,123 @@ def generate_individual_excel(ev):
         ws.column_dimensions["D"].width = 32
 
     return output.getvalue()
+
 def main():
     managers_db = load_managers()
     employees_db = load_employees()
     evals_db = load_evaluations()
-
-    st.sidebar.image(build_official_ta_logo(), width=95)
-    st.sidebar.title("منظومة تقييم الأداء")
-    st.sidebar.caption("تطوير وتصميم: أسيل الأسمري")
-    st.sidebar.markdown("---")
 
     if "logged_in" not in st.session_state:
         st.session_state["logged_in"] = False
         st.session_state["role"] = None
         st.session_state["slot_id"] = None
 
-    if not st.session_state["logged_in"]:
-        mode = st.sidebar.radio("اختر نوع الدخول:", ["دخول المدير المباشر", "دخول الموارد البشرية (HR Admin)"])
-        if mode == "دخول المدير المباشر":
+    is_logged_in = st.session_state["logged_in"]
+
+    hide_sidebar_css = """
+    section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {
+        display: none !important;
+    }
+    """ if is_logged_in else """
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-left: 1px solid #E2E8F0;
+    }
+    """
+
+    st.markdown(f"""
+    <style>
+    @import url('https://googleapis.com');
+    html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; direction: rtl; text-align: right; }}
+    .stApp {{ background-color: #F8FAFC; }}
+    .block-container {{ padding-top: 3.5rem !important; }}
+    {hide_sidebar_css}
+
+    .top-navbar {{
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-right: 6px solid #1E2B8F;
+        border-radius: 16px;
+        padding: 18px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 20px rgba(30, 43, 143, 0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }}
+    .top-navbar h1 {{ color: #0F172A !important; font-size: 24px; font-weight: 800; margin: 0 0 4px 0; }}
+    .top-navbar p {{ color: #64748B !important; font-size: 14px; margin: 0; }}
+
+    .welcome-hero {{
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+        margin-bottom: 20px;
+    }}
+    .welcome-hero h2 {{ color: #1E2B8F !important; font-size: 22px; font-weight: 800; margin-bottom: 12px; }}
+    .welcome-hero p {{ color: #334155 !important; font-size: 16px; line-height: 1.8; margin-bottom: 14px; }}
+
+    .info-pillar {{
+        background: #EEF2FF;
+        border-right: 4px solid #1E2B8F;
+        border-radius: 10px;
+        padding: 16px 20px;
+        height: 100%;
+    }}
+    .info-pillar h4 {{ color: #0F172A !important; font-size: 16px; font-weight: 700; margin-bottom: 6px; }}
+    .info-pillar p {{ color: #475569 !important; font-size: 14px; margin: 0; line-height: 1.6; }}
+
+    .criterion-card {{
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-right: 4px solid #1E2B8F;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-top: 10px;
+        margin-bottom: 6px;
+    }}
+    .criterion-title {{ color: #0F172A; font-size: 15px; font-weight: 700; margin-bottom: 2px; }}
+    .criterion-desc {{ color: #64748B; font-size: 13px; }}
+
+    div[data-testid="stRadio"] > div {{ flex-direction: row !important; gap: 10px; }}
+    </style>
+    """, unsafe_allow_html=True)
+
+    official_logo_path = build_official_ta_logo()
+    with open(official_logo_path, "rb") as f_logo:
+        b64_ta_logo = base64.b64encode(f_logo.read()).decode("utf-8")
+
+    st.markdown(f"""
+    <div class="top-navbar">
+        <div>
+            <h1>منظومة تقييم الأداء الوظيفي | شركة تكمو (Tecmo)</h1>
+            <p>بوابة إلكترونية موحدة لقياس كفاءة الأداء وتطوير الكوادر البشرية</p>
+        </div>
+        <div>
+            <img src="data:image/png;base64,{b64_ta_logo}" style="height:68px; width:68px; object-fit:contain;" />
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if not is_logged_in:
+        with st.sidebar:
+            st.markdown("### 🗂️ بوابة دخول المديرين")
+            st.caption("اختر إدارتك من القائمة وأدخل كلمة المرور:")
             slot_options = [
-                (sid, f"{info['department'] or f'بوابة رقم {sid}'}")
+                (sid, f"{info['department'] or f'بوابة إدارة ({sid})'}")
                 for sid, info in managers_db.items()
             ]
-            selected_slot = st.sidebar.selectbox(
-                "اختر الإدارة / القسم:",
+            selected_slot = st.selectbox(
+                "الإدارة / القسم:",
                 options=[item[0] for item in slot_options],
                 format_func=lambda x: dict(slot_options)[x]
             )
-            pwd = st.sidebar.text_input("كلمة مرور المدير:", type="password")
-            if st.sidebar.button("تسجيل الدخول"):
+            pwd = st.text_input("كلمة المرور:", type="password", key="mgr_login_pwd")
+            if st.button("تسجيل الدخول", type="primary", use_container_width=True):
                 mgr_info = managers_db[selected_slot]
                 if pwd == mgr_info.get("password"):
                     st.session_state["logged_in"] = True
@@ -507,158 +595,156 @@ def main():
                     st.session_state["slot_id"] = selected_slot
                     st.rerun()
                 else:
-                    st.sidebar.error("كلمة المرور غير صحيحة.")
-        else:
-            hr_pwd = st.sidebar.text_input("كلمة مرور إدارة الموارد البشرية:", type="password")
-            if st.sidebar.button("دخول HR"):
-                if hr_pwd == HR_MASTER_PASS:
-                    st.session_state["logged_in"] = True
-                    st.session_state["role"] = "hr"
-                    st.session_state["slot_id"] = None
-                    st.rerun()
-                else:
-                    st.sidebar.error("كلمة مرور الموارد البشرية غير صحيحة.")
+                    st.error("كلمة المرور غير صحيحة.")
+
+            st.divider()
+            with st.expander("🛡️ دخول الإدارة العليا والموارد البشرية"):
+                hr_pwd = st.text_input("كلمة المرور:", type="password", key="hr_login_pwd")
+                if st.button("دخول الإدارة العليا", use_container_width=True):
+                    if hr_pwd == HR_MASTER_PASS:
+                        st.session_state["logged_in"] = True
+                        st.session_state["role"] = "hr"
+                        st.session_state["slot_id"] = None
+                        st.rerun()
+                    else:
+                        st.error("كلمة المرور غير صحيحة.")
+
+        st.markdown("""
+        <div class="welcome-hero">
+            <h2>مرحباً بكم في منظومة تقييم الأداء الوظيفي لشركة تكمو (Tecmo)</h2>
+            <p>
+                تم تطوير هذه المنصة لتكون المرجع الرسمي والمعتمد لتقييم أداء الموظفين في مختلف إدارات وأقسام الشركة،
+                بهدف تعزيز الشفافية، وتوحيد معايير قياس الكفاءة، وتوثيق نقاط القوة والتوصيات التطويرية لكل موظف بدقة وموضوعية.
+            </p>
+            <p style="color:#1E2B8F !important; font-weight:700;">
+                👈 للبدء: يرجى فتح القائمة الجانبية واختيار إدارتك ثم إدخال كلمة المرور الخاصة بك.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        c_p1, c_p2, c_p3 = st.columns(3)
+        with c_p1:
+            st.markdown("""
+            <div class="info-pillar">
+                <h4>1. خصوصية تامة لكل إدارة</h4>
+                <p>تمتلك كل إدارة بوابة مستقلة محمية بكلمة مرور خاصة، تتيح للمدير إدارة تقييمات موظفي قسمه فقط بكل سرية.</p>
+            </div>
+            """, unsafe_allow_html=True)
+        with c_p2:
+            st.markdown("""
+            <div class="info-pillar">
+                <h4>2. معايير تقييم موحدة وعادلة</h4>
+                <p>يعتمد النظام 10 معايير أداء رئيسية بمقياس دقيق من 5 درجات لتقييم المدير المباشر بموضوعية.</p>
+            </div>
+            """, unsafe_allow_html=True)
+        with c_p3:
+            st.markdown("""
+            <div class="info-pillar">
+                <h4>3. تقارير معتمدة وجاهزة للطباعة</h4>
+                <p>إصدار استمارة Excel مستقلة ومنسقة لكل موظف فور اعتماد التقييم في صفحة واحدة مع الشعار الرسمي.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.divider()
+        st.markdown("<div style='text-align: center; color: #475569; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
         st.stop()
-    else:
-        if st.sidebar.button("تسجيل الخروج"):
-            st.session_state["logged_in"] = False
-            st.session_state["role"] = None
-            st.session_state["slot_id"] = None
-            st.rerun()
 
     role = st.session_state["role"]
     if role == "manager":
         slot_id = st.session_state["slot_id"]
         mgr_data = managers_db[slot_id]
-        dept_title = mgr_data.get("department") or f"الإدارة رقم {slot_id}"
-        st.sidebar.info(f"المشرف الحالي: **{mgr_data.get('manager_name')}**\n\nالقسم: **{dept_title}**")
-    else:
-        st.sidebar.success("أنت الآن في لوحة تحكم الموارد البشرية (HR)")
-
-    if role == "manager":
-        slot_id = st.session_state["slot_id"]
-        mgr_data = managers_db[slot_id]
         emp_list = employees_db.get(slot_id, [])
 
-        st.title(f"بوابة التقييم — {mgr_data.get('department')}")
-        st.markdown("يرجى اختيار الموظف وتعبئة التقييم أدناه:")
+        top_c1, top_c2 = st.columns([4, 1])
+        with top_c1:
+            st.markdown(f"### إدارة: {mgr_data.get('department') or f'بوابة {slot_id}'} &nbsp;|&nbsp; المدير: {mgr_data.get('manager_name') or 'غير محدد'}")
+        with top_c2:
+            if st.button("تسجيل الخروج", use_container_width=True):
+                st.session_state["logged_in"] = False
+                st.session_state["role"] = None
+                st.session_state["slot_id"] = None
+                st.rerun()
 
-        if not emp_list:
-            st.warning("لا يوجد موظفون معرفون في هذه البوابة حالياً.")
-            st.stop()
+        tab_eval, tab_emp, tab_rec, tab_set = st.tabs([
+            "📝 نموذج تقييم موظف",
+            "👥 قائمة موظفي القسم",
+            "📂 سجل التقييمات وملفات الإكسل",
+            "⚙️ إعدادات المدير والقسم"
+        ])
 
-        emp_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['job_title']}": e for e in emp_list}
-        selected_emp_key = st.selectbox("اختر الموظف:", options=list(emp_options.keys()))
-        selected_emp = emp_options[selected_emp_key]
+        with tab_eval:
+            if not emp_list:
+                st.warning("لا يوجد موظفون مدرجون في هذه البوابة حالياً. يمكنك إضافتهم من تبويب (قائمة موظفي القسم).")
+            else:
+                emp_options = {f"{e['emp_name']} ({e['emp_id']})": e for e in emp_list}
+                selected_emp_key = st.selectbox("اختر اسم الموظف المراد تقييمه:", options=list(emp_options.keys()))
+                selected_emp = emp_options[selected_emp_key]
 
-        with st.form("evaluation_form"):
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.text_input("اسم الموظف", value=selected_emp["emp_name"], disabled=True)
-            with col2:
-                st.text_input("الرقم الوظيفي", value=selected_emp["emp_id"], disabled=True)
-            with col3:
-                st.text_input("المسمى الوظيفي", value=selected_emp["job_title"], disabled=True)
+                with st.form("evaluation_form"):
+                    col1, col2, col3 = st.columns(3)
+                    with col1:
+                        st.text_input("اسم الموظف | Employee Name:", value=selected_emp["emp_name"], disabled=True)
+                        st.text_input("الرقم الوظيفي | Employee No:", value=selected_emp["emp_id"], disabled=True)
+                    with col2:
+                        st.text_input("المسمى الوظيفي | Job Title:", value=selected_emp["job_title"], disabled=True)
+                        st.text_input("الإدارة / القسم | Department:", value=mgr_data.get("department", ""), disabled=True)
+                    with col3:
+                        st.text_input("المدير المباشر | Direct Manager:", value=mgr_data.get("manager_name", ""), disabled=True)
+                        eval_date = st.date_input("تاريخ التقييم | Date:", value=date.today())
 
-            st.markdown("### معايير التقييم (من 5)")
-            scores = []
-            for idx, (title, desc) in enumerate(CRITERIA_LIST):
-                st.markdown(f"**{title}** — *{desc}*")
-                s = st.slider("درجة التقييم", min_value=1, max_value=5, value=4, key=f"score_{idx}")
-                scores.append({"title": title, "mgr_score": s})
+                    st.divider()
+                    st.markdown("#### معايير تقييم الأداء (اختر الدرجة من 1 إلى 5 لكل معيار)")
+                    st.caption("1 = ضعيف | 2 = يحتاج تحسين | 3 = يفي بالتوقعات | 4 = جيد جداً | 5 = يفوق التوقعات")
 
-            mgr_avg = round(sum(item["mgr_score"] for item in scores) / len(scores), 2)
-            st.info(f"متوسط تقييم المدير المباشر: **{mgr_avg} / 5**")
-
-            strengths = st.text_area("نقاط القوة الملاحظة:")
-            recommendation = st.text_area("التوصيات التطويرية:")
-
-            submitted = st.form_submit_button("حفظ واعتماد التقييم")
-            if submitted:
-                new_record = {
-                    "eval_id": f"{selected_emp['emp_id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "eval_date": str(date.today()),
-                    "slot_id": slot_id,
-                    "manager_name": mgr_data.get("manager_name"),
-                    "department": mgr_data.get("department"),
-                    "emp_id": selected_emp["emp_id"],
-                    "emp_name": selected_emp["emp_name"],
-                    "job_title": selected_emp["job_title"],
-                    "criteria": scores,
-                    "mgr_avg": mgr_avg,
-                    "strengths": strengths,
-                    "recommendation": recommendation
-                }
-                evals_db.append(new_record)
-                save_evaluations(evals_db)
-                sync_to_google_sheets(new_record)
-                st.session_state["last_saved_record"] = new_record
-                st.success("تم حفظ الاعتماد بنجاح وتحديث السجلات!")
-
-        if "last_saved_record" in st.session_state and st.session_state["last_saved_record"]["slot_id"] == slot_id:
-            rec = st.session_state["last_saved_record"]
-            st.download_button(
-                label=f"📥 تحميل استمارة Excel المعتمدة للموظف ({rec['emp_name']})",
-                data=generate_individual_excel(rec),
-                file_name=f"Tecmo_Evaluation_{rec['emp_id']}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            )
-
+                    scores = []
+                    for idx, (title, desc) in enumerate(CRITERIA_LIST, start=1):
+                        st.markdown(f"""
 
     elif role == "hr":
-        st.title("لوحة تحكم إدارة الموارد البشرية (HR Master Control)")
+        c_h1, c_h2 = st.columns([4, 1])
+        with c_h1:
+            st.title("لوحة تحكم الإدارة العليا والموارد البشرية")
+        with c_h2:
+            if st.button("تسجيل الخروج", use_container_width=True):
+                st.session_state["logged_in"] = False
+                st.session_state["role"] = None
+                st.session_state["slot_id"] = None
+                st.rerun()
 
-        tab1, tab2, tab3 = st.tabs(["إعدادات المديرين والبوابات الـ 10", "إدارة وتوزيع الموظفين", "سجلات التقييم والتقارير"])
+        tab1, tab2, tab3 = st.tabs(["⚙️ إعدادات البوابات الـ 10", "👥 إدارة الموظفين", "📊 سجلات التقييم والتقارير"])
 
         with tab1:
-            st.subheader("تخصيص أسماء المديرين والأقسام وكلمات المرور للبوابات الـ 10")
             updated_mgrs = {}
             for sid in [str(i) for i in range(1, 11)]:
                 with st.expander(f"بوابة رقم {sid}: {managers_db[sid].get('department') or 'غير محدد'}"):
                     c1, c2, c3 = st.columns(3)
                     with c1:
-                        m_name = st.text_input(f"اسم المدير {sid}", value=managers_db[sid].get("manager_name", ""), key=f"mname_{sid}")
+                        m_name = st.text_input("اسم المدير", value=managers_db[sid].get("manager_name", ""), key=f"hm_{sid}")
                     with c2:
-                        m_dept = st.text_input(f"اسم القسم / الإدارة {sid}", value=managers_db[sid].get("department", ""), key=f"mdept_{sid}")
+                        m_dept = st.text_input("اسم القسم", value=managers_db[sid].get("department", ""), key=f"hd_{sid}")
                     with c3:
-                        m_pwd = st.text_input(f"كلمة المرور {sid}", value=managers_db[sid].get("password", ""), key=f"mpwd_{sid}", type="password")
-                    updated_mgrs[sid] = {
-                        "slot_id": sid,
-                        "manager_name": m_name,
-                        "department": m_dept,
-                        "password": m_pwd
-                    }
-            if st.button("حفظ إعدادات البوابات"):
+                        m_pwd = st.text_input("كلمة المرور", value=managers_db[sid].get("password", ""), key=f"hp_{sid}", type="password")
+                    updated_mgrs[sid] = {"slot_id": sid, "manager_name": m_name.strip(), "department": m_dept.strip(), "password": m_pwd.strip()}
+            if st.button("حفظ جميع إعدادات البوابات", type="primary"):
                 save_managers(updated_mgrs)
-                st.success("تم حفظ إعدادات البوابات والمديرين بنجاح.")
+                st.success("تم حفظ إعدادات البوابات بنجاح.")
 
         with tab2:
-            st.subheader("إضافة أو تعديل موظف في البوابات")
             target_slot = st.selectbox("اختر البوابة:", options=[str(i) for i in range(1, 11)], format_func=lambda x: managers_db[x].get("department") or f"بوابة {x}")
             col_a, col_b, col_c = st.columns(3)
             with col_a:
-                new_eid = st.text_input("الرقم الوظيفي الجديد")
+                new_eid = st.text_input("الرقم الوظيفي")
             with col_b:
                 new_ename = st.text_input("اسم الموظف الكامل")
             with col_c:
                 new_job = st.text_input("المسمى الوظيفي")
-
-            if st.button("إضافة الموظف للبوابة"):
-                if new_eid and new_ename:
-                    if target_slot not in employees_db:
-                        employees_db[target_slot] = []
-                    employees_db[target_slot].append({
-                        "emp_id": new_eid,
-                        "emp_name": new_ename,
-                        "job_title": new_job
-                    })
+            if st.button("إضافة الموظف", type="primary"):
+                if new_eid.strip() and new_ename.strip():
+                    employees_db.setdefault(target_slot, []).append({"emp_id": new_eid.strip(), "emp_name": new_ename.strip(), "job_title": new_job.strip() or "موظف"})
                     save_employees(employees_db)
-                    st.success(f"تمت إضافة الموظف {new_ename} بنجاح.")
-                else:
-                    st.error("يرجى إدخال الرقم الوظيفي واسم الموظف على الأقل.")
+                    st.success(f"تمت إضافة {new_ename.strip()} بنجاح.")
 
         with tab3:
-            st.subheader("سجلات التقييم المعتمدة وتصدير ملفات Excel")
             if not evals_db:
                 st.info("لا توجد تقييمات مسجلة حتى الآن.")
             else:
@@ -667,22 +753,25 @@ def main():
                     "القسم": x["department"],
                     "اسم الموظف": x["emp_name"],
                     "الرقم الوظيفي": x["emp_id"],
-                    "متوسط تقييم المدير": x["mgr_avg"]
+                    "التقييم المعتمد (من 5)": x["mgr_avg"],
+                    "المدير المباشر": x["manager_name"]
                 } for x in evals_db])
                 st.dataframe(df_evals, use_container_width=True)
 
-                st.markdown("### تحميل نموذج Excel لأي موظف:")
-                eval_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['eval_date']}": e for e in evals_db}
-                chosen_eval_label = st.selectbox("اختر التقييم للتحميل:", options=list(eval_options.keys()))
-                chosen_eval = eval_options[chosen_eval_label]
-
-                excel_bytes = generate_individual_excel(chosen_eval)
+                zip_buffer = io.BytesIO()
+                with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+                    for x in evals_db:
+                        zf.writestr(f"Tecmo_Evaluation_{x['emp_name']}_{x['emp_id']}.xlsx", generate_individual_excel(x))
                 st.download_button(
-                    label="📥 تحميل تقييم الموظف بصيغة Excel (A4)",
-                    data=excel_bytes,
-                    file_name=f"Tecmo_Evaluation_{chosen_eval['emp_id']}.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    label="📥 تحميل جميع استمارات الموظفين في ملف ZIP واحد",
+                    data=zip_buffer.getvalue(),
+                    file_name="All_Tecmo_Evaluations.zip",
+                    mime="application/zip",
+                    use_container_width=True
                 )
+
+    st.divider()
+    st.markdown("<div style='text-align: center; color: #475569; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
