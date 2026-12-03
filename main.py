@@ -26,9 +26,9 @@ st.set_page_config(
 
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
 
-MANAGERS_FILE = "tecmo_managers_v6.json"
-EVALS_FILE = "tecmo_staff_evaluations_v6.json"
-EMPLOYEES_FILE = "tecmo_employees_v6.json"
+MANAGERS_FILE = "tecmo_managers_v7.json"
+EVALS_FILE = "tecmo_staff_evaluations_v7.json"
+EMPLOYEES_FILE = "tecmo_employees_v7.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
@@ -471,7 +471,7 @@ def generate_individual_excel(ev):
         ws.column_dimensions["D"].width = 32
 
     return output.getvalue()
-    def main():
+def main():
     managers_db = load_managers()
     employees_db = load_employees()
     evals_db = load_evaluations()
@@ -537,8 +537,34 @@ def generate_individual_excel(ev):
 
     if role == "manager":
         slot_id = st.session_state["slot_id"]
+        mgr_data = managers_db[slot_id]
+        emp_list = employees_db.get(slot_id, [])
 
-            
+        st.title(f"بوابة التقييم — {mgr_data.get('department')}")
+        st.markdown("يرجى اختيار الموظف وتعبئة التقييم أدناه:")
+
+        if not emp_list:
+            st.warning("لا يوجد موظفون معرفون في هذه البوابة حالياً.")
+            st.stop()
+
+        emp_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['job_title']}": e for e in emp_list}
+        selected_emp_key = st.selectbox("اختر الموظف:", options=list(emp_options.keys()))
+        selected_emp = emp_options[selected_emp_key]
+
+        with st.form("evaluation_form"):
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                st.text_input("اسم الموظف", value=selected_emp["emp_name"], disabled=True)
+            with col2:
+                st.text_input("الرقم الوظيفي", value=selected_emp["emp_id"], disabled=True)
+            with col3:
+                st.text_input("المسمى الوظيفي", value=selected_emp["job_title"], disabled=True)
+
+            st.markdown("### معايير التقييم (من 5)")
+            scores = []
+            for idx, (title, desc) in enumerate(CRITERIA_LIST):
+                st.markdown(f"**{title}** — *{desc}*")
+                s = st.slider("درجة التقييم", min_value=1, max_value=5, value=4, key=f"score_{idx}")
                 scores.append({"title": title, "mgr_score": s})
 
             mgr_avg = round(sum(item["mgr_score"] for item in scores) / len(scores), 2)
@@ -566,85 +592,14 @@ def generate_individual_excel(ev):
                 evals_db.append(new_record)
                 save_evaluations(evals_db)
                 sync_to_google_sheets(new_record)
+                st.session_state["last_saved_record"] = new_record
                 st.success("تم حفظ الاعتماد بنجاح وتحديث السجلات!")
-    elif role == "hr":
-        st.title("لوحة تحكم إدارة الموارد البشرية (HR Master Control)")
 
-        tab1, tab2, tab3 = st.tabs(["إعدادات المديرين والبوابات الـ 10", "إدارة وتوزيع الموظفين", "سجلات التقييم والتقارير"])
-
-        with tab1:
-            st.subheader("تخصيص أسماء المديرين والأقسام وكلمات المرور للبوابات الـ 10")
-            updated_mgrs = {}
-            for sid in [str(i) for i in range(1, 11)]:
-                with st.expander(f"بوابة رقم {sid}: {managers_db[sid].get('department') or 'غير محدد'}"):
-                    c1, c2, c3 = st.columns(3)
-                    with c1:
-                        m_name = st.text_input(f"اسم المدير {sid}", value=managers_db[sid].get("manager_name", ""), key=f"mname_{sid}")
-                    with c2:
-                        m_dept = st.text_input(f"اسم القسم / الإدارة {sid}", value=managers_db[sid].get("department", ""), key=f"mdept_{sid}")
-                    with c3:
-                        m_pwd = st.text_input(f"كلمة المرور {sid}", value=managers_db[sid].get("password", ""), key=f"mpwd_{sid}", type="password")
-                    updated_mgrs[sid] = {
-                        "slot_id": sid,
-                        "manager_name": m_name,
-                        "department": m_dept,
-                        "password": m_pwd
-                    }
-            if st.button("حفظ إعدادات البوابات"):
-                save_managers(updated_mgrs)
-                st.success("تم حفظ إعدادات البوابات والمديرين بنجاح.")
-
-        with tab2:
-            st.subheader("إضافة أو تعديل موظف في البوابات")
-            target_slot = st.selectbox("اختر البوابة:", options=[str(i) for i in range(1, 11)], format_func=lambda x: managers_db[x].get("department") or f"بوابة {x}")
-            col_a, col_b, col_c = st.columns(3)
-            with col_a:
-                new_eid = st.text_input("الرقم الوظيفي الجديد")
-            with col_b:
-                new_ename = st.text_input("اسم الموظف الكامل")
-            with col_c:
-                new_job = st.text_input("المسمى الوظيفي")
-
-            if st.button("إضافة الموظف للبوابة"):
-                if new_eid and new_ename:
-                    if target_slot not in employees_db:
-                        employees_db[target_slot] = []
-                    employees_db[target_slot].append({
-                        "emp_id": new_eid,
-                        "emp_name": new_ename,
-                        "job_title": new_job
-                    })
-                    save_employees(employees_db)
-                    st.success(f"تمت إضافة الموظف {new_ename} بنجاح.")
-                else:
-                    st.error("يرجى إدخال الرقم الوظيفي واسم الموظف على الأقل.")
-
-        with tab3:
-            st.subheader("سجلات التقييم المعتمدة وتصدير ملفات Excel")
-            if not evals_db:
-                st.info("لا توجد تقييمات مسجلة حتى الآن.")
-            else:
-                df_evals = pd.DataFrame([{
-                    "تاريخ التقييم": x["eval_date"],
-                    "القسم": x["department"],
-                    "اسم الموظف": x["emp_name"],
-                    "الرقم الوظيفي": x["emp_id"],
-                    "متوسط تقييم المدير": x["mgr_avg"]
-                } for x in evals_db])
-                st.dataframe(df_evals, use_container_width=True)
-
-                st.markdown("### تحميل نموذج Excel لأي موظف:")
-                eval_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['eval_date']}": e for e in evals_db}
-                chosen_eval_label = st.selectbox("اختر التقييم للتحميل:", options=list(eval_options.keys()))
-                chosen_eval = eval_options[chosen_eval_label]
-
-                excel_bytes = generate_individual_excel(chosen_eval)
-                st.download_button(
-                    label="📥 تحميل تقييم الموظف بصيغة Excel (A4)",
-                    data=excel_bytes,
-                    file_name=f"Tecmo_Evaluation_{chosen_eval['emp_id']}.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                )
-
-if __name__ == "__main__":
-    main()
+        if "last_saved_record" in st.session_state and st.session_state["last_saved_record"]["slot_id"] == slot_id:
+            rec = st.session_state["last_saved_record"]
+            st.download_button(
+                label=f"📥 تحميل استمارة Excel المعتمدة للموظف ({rec['emp_name']})",
+                data=generate_individual_excel(rec),
+                file_name=f"Tecmo_Evaluation_{rec['emp_id']}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            )
