@@ -765,7 +765,7 @@ elif st.session_state.active_slot is not None:
                         "recommendation": recommendation_txt.strip() or "—"
                     }
                     evaluations.append(new_eval)
-                                      save_evaluations(evaluations)
+                    save_evaluations(evaluations)
                     st.session_state.last_saved_eval = new_eval
 
                     details_str = " | ".join([f"{c['title'].split('|')[0].strip()}: موظف({c['emp_score']}) / مدير({c['mgr_score']})" for c in criteria_entries])
