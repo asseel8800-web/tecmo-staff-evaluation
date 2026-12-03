@@ -26,9 +26,9 @@ st.set_page_config(
 
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
 
-MANAGERS_FILE = "tecmo_managers_v5.json"
-EVALS_FILE = "tecmo_staff_evaluations_v5.json"
-EMPLOYEES_FILE = "tecmo_employees_v5.json"
+MANAGERS_FILE = "tecmo_managers_v6.json"
+EVALS_FILE = "tecmo_staff_evaluations_v6.json"
+EMPLOYEES_FILE = "tecmo_employees_v6.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
@@ -380,9 +380,12 @@ def generate_individual_excel(ev):
 
         start_tbl = 7
         ws.row_dimensions[start_tbl].height = 32
-        headers = ["م", "معيار التقييم | Evaluation Criterion", "تقييم الموظف (من 5) | Employee Rating", "تقييم المدير المباشر (من 5) | Manager Rating"]
-        for c_i, h_text in enumerate(headers, start=1):
-            cell = ws.cell(row=start_tbl, column=c_i, value=h_text)
+        ws.merge_cells(f"B{start_tbl}:C{start_tbl}")
+        ws[f"A{start_tbl}"] = "م"
+        ws[f"B{start_tbl}"] = "معيار التقييم | Evaluation Criterion"
+        ws[f"D{start_tbl}"] = "تقييم المدير المباشر (من 5) | Manager Rating"
+        for col in ["A", "B", "C", "D"]:
+            cell = ws[f"{col}{start_tbl}"]
             cell.fill = sub_fill
             cell.font = header_bold
             cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -391,25 +394,27 @@ def generate_individual_excel(ev):
         for idx, crit in enumerate(ev["criteria"], start=1):
             r_num = start_tbl + idx
             ws.row_dimensions[r_num].height = 30
-            ws.cell(row=r_num, column=1, value=idx).alignment = Alignment(horizontal="center", vertical="center")
-            ws.cell(row=r_num, column=2, value=crit["title"]).alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
-            ws.cell(row=r_num, column=3, value=f"{crit['emp_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
-            ws.cell(row=r_num, column=4, value=f"{crit['mgr_score']} / 5").alignment = Alignment(horizontal="center", vertical="center")
-            for c_i in range(1, 5):
-                ws.cell(row=r_num, column=c_i).font = regular_font
-                ws.cell(row=r_num, column=c_i).border = border_all
+            ws.merge_cells(f"B{r_num}:C{r_num}")
+            ws[f"A{r_num}"] = idx
+            ws[f"A{r_num}"].alignment = Alignment(horizontal="center", vertical="center")
+            ws[f"B{r_num}"] = crit["title"]
+            ws[f"B{r_num}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+            ws[f"D{r_num}"] = f"{crit['mgr_score']} / 5"
+            ws[f"D{r_num}"].alignment = Alignment(horizontal="center", vertical="center")
+            for col in ["A", "B", "C", "D"]:
+                ws[f"{col}{r_num}"].font = regular_font
+                ws[f"{col}{r_num}"].border = border_all
 
         fin_row = start_tbl + 11
         ws.row_dimensions[fin_row].height = 32
-        ws.merge_cells(f"A{fin_row}:B{fin_row}")
-        ws[f"A{fin_row}"] = "التقييم النهائي (المتوسط من 5) | Final Evaluation (Out of 5)"
-        ws[f"C{fin_row}"] = f"{ev['emp_avg']} / 5"
+        ws.merge_cells(f"A{fin_row}:C{fin_row}")
+        ws[f"A{fin_row}"] = "التقييم النهائي المعتمد (المتوسط من 5) | Final Evaluation (Out of 5)"
         ws[f"D{fin_row}"] = f"{ev['mgr_avg']} / 5"
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}{fin_row}"].fill = gold_fill
             ws[f"{col}{fin_row}"].font = bold_font
             ws[f"{col}{fin_row}"].border = border_all
-            if col in ["A", "B"]:
+            if col in ["A", "B", "C"]:
                 ws[f"{col}{fin_row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
             else:
                 ws[f"{col}{fin_row}"].alignment = Alignment(horizontal="center", vertical="center")
@@ -453,501 +458,219 @@ def generate_individual_excel(ev):
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}{sig_row}"].border = border_all
 
+        copy_row = sig_row + 2
+        ws.row_dimensions[copy_row].height = 24
+        ws.merge_cells(f"A{copy_row}:D{copy_row}")
+        ws[f"A{copy_row}"] = "تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved"
+        ws[f"A{copy_row}"].font = Font(color="64748B", size=9, bold=True)
+        ws[f"A{copy_row}"].alignment = Alignment(horizontal="center", vertical="center")
+
         ws.column_dimensions["A"].width = 30
-        ws.column_dimensions["B"].width = 50
-        ws.column_dimensions["C"].width = 28
-        ws.column_dimensions["D"].width = 30
+        ws.column_dimensions["B"].width = 45
+        ws.column_dimensions["C"].width = 30
+        ws.column_dimensions["D"].width = 32
 
     return output.getvalue()
-managers = load_managers()
-evaluations = load_evaluations()
-all_employees = load_employees()
+def main():
+    managers_db = load_managers()
+    employees_db = load_employees()
+    evals_db = load_evaluations()
 
-if "active_slot" not in st.session_state:
-    st.session_state.active_slot = None
-if "hr_unlocked" not in st.session_state:
-    st.session_state.hr_unlocked = False
-if "last_saved_eval" not in st.session_state:
-    st.session_state.last_saved_eval = None
+    st.sidebar.image(build_official_ta_logo(), width=95)
+    st.sidebar.title("منظومة تقييم الأداء")
+    st.sidebar.caption("تطوير وتصميم: أسيل الأسمري")
+    st.sidebar.markdown("---")
 
-is_logged_in = (st.session_state.active_slot is not None) or st.session_state.hr_unlocked
+    if "logged_in" not in st.sidebar.session_state:
+        st.sidebar.session_state["logged_in"] = False
+        st.sidebar.session_state["role"] = None
+        st.sidebar.session_state["slot_id"] = None
 
-hide_sidebar_css = """
-section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {
-    display: none !important;
-}
-""" if is_logged_in else """
-section[data-testid="stSidebar"] {
-    background-color: #FFFFFF;
-    border-left: 1px solid #E2E8F0;
-}
-"""
-
-st.markdown(f"""
-<style>
-@import url('https://googleapis.com');
-html, body, [class*="css"] {{ font-family: 'Tajawal', sans-serif !important; direction: rtl; text-align: right; }}
-.stApp {{ background-color: #F8FAFC; }}
-.block-container {{ padding-top: 3.5rem !important; }}
-{hide_sidebar_css}
-
-.top-navbar {{
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-right: 6px solid #1E2B8F;
-    border-radius: 16px;
-    padding: 18px 28px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(30, 43, 143, 0.06);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-}}
-.top-navbar h1 {{ color: #0F172A !important; font-size: 24px; font-weight: 800; margin: 0 0 4px 0; }}
-.top-navbar p {{ color: #64748B !important; font-size: 14px; margin: 0; }}
-
-.welcome-hero {{
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 32px;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
-    margin-bottom: 20px;
-}}
-.welcome-hero h2 {{ color: #1E2B8F !important; font-size: 22px; font-weight: 800; margin-bottom: 12px; }}
-.welcome-hero p {{ color: #334155 !important; font-size: 16px; line-height: 1.8; margin-bottom: 14px; }}
-
-.info-pillar {{
-    background: #EEF2FF;
-    border-right: 4px solid #1E2B8F;
-    border-radius: 10px;
-    padding: 16px 20px;
-    height: 100%;
-}}
-.info-pillar h4 {{ color: #0F172A !important; font-size: 16px; font-weight: 700; margin-bottom: 6px; }}
-.info-pillar p {{ color: #475569 !important; font-size: 14px; margin: 0; line-height: 1.6; }}
-
-.criterion-card {{
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-right: 4px solid #1E2B8F;
-    border-radius: 10px;
-    padding: 12px 16px;
-    margin-top: 10px;
-    margin-bottom: 6px;
-}}
-.criterion-title {{ color: #0F172A; font-size: 15px; font-weight: 700; margin-bottom: 2px; }}
-.criterion-desc {{ color: #64748B; font-size: 13px; }}
-
-.result-card {{
-    background: #FFFFFF;
-    border: 2px solid #1E2B8F;
-    border-radius: 14px;
-    padding: 16px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(30, 43, 143, 0.08);
-}}
-.result-card .label {{ color: #475569; font-size: 14px; font-weight: 600; }}
-.result-card .val {{ color: #1E2B8F; font-size: 28px; font-weight: 800; margin-top: 4px; }}
-
-div[data-testid="stRadio"] > div {{ flex-direction: row !important; gap: 10px; }}
-</style>
-""", unsafe_allow_html=True)
-
-official_logo_path = build_official_ta_logo()
-with open(official_logo_path, "rb") as f_logo:
-    b64_ta_logo = base64.b64encode(f_logo.read()).decode("utf-8")
-
-st.markdown(f"""
-<div class="top-navbar">
-    <div>
-        <h1>منظومة تقييم الأداء الوظيفي | شركة تكمو (Tecmo)</h1>
-        <p>بوابة إلكترونية موحدة لقياس كفاءة الأداء وتطوير الكوادر البشرية</p>
-    </div>
-    <div>
-        <img src="data:image/png;base64,{b64_ta_logo}" style="height:68px; width:68px; object-fit:contain;" />
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-if not is_logged_in:
-    with st.sidebar:
-        st.markdown("### 🗂️ بوابة دخول المديرين")
-        st.caption("اختر إدارتك من القائمة وأدخل كلمة المرور الخاصة بك:")
-
-        slot_options = {}
-        for idx in range(1, 11):
-            s_k = str(idx)
-            m_data = managers[s_k]
-            if m_data["department"] and m_data["manager_name"]:
-                label = f"بوابة {idx} — {m_data['department']} ({m_data['manager_name']})"
-            elif m_data["department"]:
-                label = f"بوابة {idx} — {m_data['department']}"
-            else:
-                label = f"بوابة إدارة ({idx})"
-            slot_options[label] = s_k
-
-        selected_label = st.selectbox("اختر البوابة / الإدارة:", list(slot_options.keys()))
-        selected_slot = slot_options[selected_label]
-
-        mgr_pwd_input = st.text_input("كلمة المرور:", type="password", key="sidebar_mgr_pwd")
-        if st.button("تسجيل الدخول", type="primary", use_container_width=True):
-            if mgr_pwd_input == managers[selected_slot]["password"]:
-                st.session_state.active_slot = selected_slot
-                st.session_state.hr_unlocked = False
-                st.session_state.last_saved_eval = None
-                st.rerun()
-            else:
-                st.error("كلمة المرور غير صحيحة.")
-
-        st.divider()
-        with st.expander("🛡️ دخول الإدارة العليا والموارد البشرية"):
-            hr_pwd_side = st.text_input("كلمة المرور:", type="password", key="sidebar_hr_pwd")
-            if st.button("دخول الإدارة العليا", use_container_width=True):
-                if hr_pwd_side == HR_MASTER_PASS:
-                    st.session_state.hr_unlocked = True
-                    st.session_state.active_slot = None
+    if not st.sidebar.session_state["logged_in"]:
+        mode = st.sidebar.radio("اختر نوع الدخول:", ["دخول المدير المباشر", "دخول الموارد البشرية (HR Admin)"])
+        if mode == "دخول المدير المباشر":
+            slot_options = [
+                (sid, f"{info['department'] or f'بوابة رقم {sid}'}")
+                for sid, info in managers_db.items()
+            ]
+            selected_slot = st.sidebar.selectbox(
+                "اختر الإدارة / القسم:",
+                options=[item[0] for item in slot_options],
+                format_func=lambda x: dict(slot_options)[x]
+            )
+            pwd = st.sidebar.text_input("كلمة مرور المدير:", type="password")
+            if st.sidebar.button("تسجيل الدخول"):
+                mgr_info = managers_db[selected_slot]
+                if pwd == mgr_info.get("password"):
+                    st.sidebar.session_state["logged_in"] = True
+                    st.sidebar.session_state["role"] = "manager"
+                    st.sidebar.session_state["slot_id"] = selected_slot
                     st.rerun()
                 else:
-                    st.error("كلمة المرور غير صحيحة.")
-
-    st.markdown("""
-    <div class="welcome-hero">
-        <h2>مرحباً بكم في منظومة تقييم الأداء الوظيفي لشركة تكمو (Tecmo)</h2>
-        <p>
-            تم تطوير هذه المنصة لتكون المرجع الرسمي والمعتمد لتقييم أداء الموظفين في مختلف إدارات وأقسام الشركة،
-            بهدف تعزيز الشفافية، وتوحيد معايير قياس الكفاءة، وتوثيق نقاط القوة والتوصيات التطويرية لكل موظف بدقة وموضوعية.
-        </p>
-        <p style="color:#1E2B8F !important; font-weight:700;">
-            👈 للبدء: يرجى فتح القائمة الجانبية واختيار بوابة إدارتك ثم إدخال كلمة المرور الخاصة بك.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    c_p1, c_p2, c_p3 = st.columns(3)
-    with c_p1:
-        st.markdown("""
-        <div class="info-pillar">
-            <h4>1. خصوصية تامة لكل إدارة</h4>
-            <p>تمتلك كل إدارة بوابة مستقلة محمية بكلمة مرور خاصة، تتيح للمدير إدارة تقييمات موظفي قسمه فقط بكل سرية.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c_p2:
-        st.markdown("""
-        <div class="info-pillar">
-            <h4>2. معايير تقييم موحدة وعادلة</h4>
-            <p>يعتمد النظام 10 معايير أداء رئيسية بمقياس دقيق من 5 درجات، يشمل تقييم الموظف وتقييم المدير المباشر.</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c_p3:
-        st.markdown("""
-        <div class="info-pillar">
-            <h4>3. تقارير معتمدة وجاهزة للطباعة</h4>
-            <p>إصدار استمارة Excel مستقلة ومنسقة لكل موظف فور اعتماد التقييم، متضمنة الشعار الرسمي وخانات التواقيع.</p>
-        </div>
-        """, unsafe_allow_html=True)
-elif st.session_state.active_slot is not None:
-    s_id = st.session_state.active_slot
-    mgr_info = managers[s_id]
-    dept_employees = all_employees.get(s_id, [])
-
-    top_c1, top_c2 = st.columns([4, 1])
-    with top_c1:
-        st.markdown(f"### إدارة: {mgr_info['department'] or 'قسم جديد'} &nbsp;|&nbsp; المدير: {mgr_info['manager_name'] or 'غير محدد'}")
-    with top_c2:
-        if st.button("تسجيل الخروج", use_container_width=True):
-            st.session_state.active_slot = None
-            st.session_state.last_saved_eval = None
+                    st.sidebar.error("كلمة المرور غير صحيحة.")
+        else:
+            hr_pwd = st.sidebar.text_input("كلمة مرور إدارة الموارد البشرية:", type="password")
+            if st.sidebar.button("دخول HR"):
+                if hr_pwd == HR_MASTER_PASS:
+                    st.sidebar.session_state["logged_in"] = True
+                    st.sidebar.session_state["role"] = "hr"
+                    st.sidebar.session_state["slot_id"] = None
+                    st.rerun()
+                else:
+                    st.sidebar.error("كلمة مرور الموارد البشرية غير صحيحة.")
+        st.stop()
+    else:
+        if st.sidebar.button("تسجيل الخروج"):
+            st.sidebar.session_state["logged_in"] = False
+            st.sidebar.session_state["role"] = None
+            st.sidebar.session_state["slot_id"] = None
             st.rerun()
 
-    tab_eval, tab_emp_list, tab_records, tab_settings = st.tabs([
-        "📝 نموذج تقييم موظف",
-        "👥 قائمة موظفي القسم",
-        "📂 سجل التقييمات وملفات الإكسل",
-        "⚙️ إعدادات المدير القسم وكلمة المرور"
-    ])
+    role = st.sidebar.session_state["role"]
+    if role == "manager":
+        slot_id = st.sidebar.session_state["slot_id"]
+        mgr_data = managers_db[slot_id]
+        dept_title = mgr_data.get("department") or f"الإدارة رقم {slot_id}"
+        st.sidebar.info(f"المشرف الحالي: **{mgr_data.get('manager_name')}**\n\nالقسم: **{dept_title}**")
+    else:
+        st.sidebar.success("أنت الآن في لوحة تحكم الموارد البشرية (HR)")
 
-    with tab_eval:
-        if not mgr_info["manager_name"] or not mgr_info["department"]:
-            st.warning("يرجى أولاً إدخال **اسم المدير واسم القسم** من تبويب (إعدادات المدير والقسم وكلمة المرور) لتفعيل الاستمارة.")
-        else:
-            st.markdown("#### أولاً: اختيار الموظف من قائمة القسم")
-            emp_choices = {f"{e['emp_name']} ({e['emp_id']})": e for e in dept_employees}
-            choice_labels = list(emp_choices.keys()) + ["➕ إدخال اسم موظف جديد يدوياً"]
+    if role == "manager":
+        slot_id = st.sidebar.session_state["slot_id"]
+        mgr_data = managers_db[slot_id]
+        emp_list = employees_db.get(slot_id, [])
 
-            selected_emp_label = st.selectbox("اختر اسم الموظف المراد تقييمه | Select Employee *:", choice_labels)
-            is_manual_emp = (selected_emp_label == "➕ إدخال اسم موظف جديد يدوياً")
+        st.title(f"بوابة التقييم — {mgr_data.get('department')}")
+        st.markdown("يرجى اختيار الموظف وتعبئة التقييم أدناه:")
 
-            with st.form(key=f"eval_form_{s_id}", clear_on_submit=False):
-                c1, c2, c3 = st.columns(3)
-                if is_manual_emp:
-                    with c1:
-                        emp_name = st.text_input("اسم الموظف | Employee Name *:")
-                        emp_id = st.text_input("الرقم الوظيفي | Employee Number *:")
-                    with c2:
-                        job_title = st.text_input("المسمى الوظيفي | Job Title *:")
-                        st.text_input("الإدارة / القسم | Department:", value=mgr_info["department"], disabled=True)
-                else:
-                    chosen_obj = emp_choices[selected_emp_label]
-                    with c1:
-                        emp_name = st.text_input("اسم الموظف | Employee Name:", value=chosen_obj["emp_name"], disabled=True)
-                        emp_id = st.text_input("الرقم الوظيفي | Employee Number:", value=chosen_obj["emp_id"], disabled=True)
-                    with c2:
-                        job_title = st.text_input("المسمى الوظيفي | Job Title:", value=chosen_obj["job_title"], disabled=True)
-                        st.text_input("الإدارة / القسم | Department:", value=mgr_info["department"], disabled=True)
+        if not emp_list:
+            st.warning("لا يوجد موظفون معرفون في هذه البوابة حالياً.")
+            st.stop()
 
-                with c3:
-                    st.text_input("المدير المباشر | Direct Manager:", value=mgr_info["manager_name"], disabled=True)
-                    eval_date = st.date_input("تاريخ التقييم | Date of Evaluation:", value=date.today())
+        emp_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['job_title']}": e for e in emp_list}
+        selected_emp_key = st.selectbox("اختر الموظف:", options=list(emp_options.keys()))
+        selected_emp = emp_options[selected_emp_key]
 
-                st.divider()
-                st.markdown("#### ثانياً: معايير تقييم الأداء (اختر الدرجة من 1 إلى 5 لكل معيار)")
-                st.caption("1 = ضعيف | 2 = يحتاج تحسين | 3 = يفي بالتوقعات | 4 = جيد جداً | 5 = يفوق التوقعات")
+        with st.form("evaluation_form"):
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                st.text_input("اسم الموظف", value=selected_emp["emp_name"], disabled=True)
+            with col2:
+                st.text_input("الرقم الوظيفي", value=selected_emp["emp_id"], disabled=True)
+            with col3:
+                st.text_input("المسمى الوظيفي", value=selected_emp["job_title"], disabled=True)
 
-                criteria_entries = []
-                for idx, (c_title, c_desc) in enumerate(CRITERIA_LIST, start=1):
-                    st.markdown(f"""
-                    <div class="criterion-card">
-                        <div class="criterion-title">{c_title}</div>
-                        <div class="criterion-desc">{c_desc}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                    sc1, sc2 = st.columns(2)
-                    with sc1:
-                        e_score = st.radio(f"تقييم الموظف (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"es_{s_id}_{idx}")
-                    with sc2:
-                        m_score = st.radio(f"تقييم المدير المباشر (بند {idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"ms_{s_id}_{idx}")
-                    criteria_entries.append({"title": c_title, "emp_score": e_score, "mgr_score": m_score})
+            st.markdown("### معايير التقييم (من 5)")
+            scores = []
+            for idx, (title, desc) in enumerate(CRITERIA_LIST):
+                st.markdown(f"**{title}** — *{desc}*")
+                s = st.slider("درجة التقييم", min_value=1, max_value=5, value=4, key=f"score_{idx}")
+                scores.append({"title": title, "mgr_score": s})
 
-                st.divider()
-                st.markdown("#### ثالثاً: نقاط القوة والتوصية")
-                strengths_txt = st.text_area("نقاط القوة | Strengths *:", placeholder="اكتب أبرز نقاط القوة لدى الموظف...", height=85)
-                recommendation_txt = st.text_area("التوصية | Recommendation *:", placeholder="اكتب توصيتك المباشرة بشأن الموظف...", height=85)
+            mgr_avg = round(sum(item["mgr_score"] for item in scores) / len(scores), 2)
+            st.info(f"متوسط تقييم المدير المباشر: **{mgr_avg} / 5**")
 
-                submitted = st.form_submit_button("اعتماد وحفظ تقييم الموظف", type="primary", use_container_width=True)
+            strengths = st.text_area("نقاط القوة الملاحظة:")
+            recommendation = st.text_area("التوصيات التطويرية:")
 
+            submitted = st.form_submit_button("حفظ واعتماد التقييم")
             if submitted:
-                if not emp_name.strip() or not emp_id.strip() or not job_title.strip():
-                    st.error("يرجى التأكد من وجود اسم الموظف والرقم الوظيفي والمسمى الوظيفي.")
-                else:
-                    if is_manual_emp:
-                        dept_employees.append({
-                            "emp_name": emp_name.strip(),
-                            "emp_id": emp_id.strip(),
-                            "job_title": job_title.strip()
-                        })
-                        all_employees[s_id] = dept_employees
-                        save_employees(all_employees)
-                        sync_to_google_sheets({
-                            "action": "save_employees",
-                            "slot_id": s_id,
-                            "department": mgr_info["department"],
-                            "employees": dept_employees
-                        })
+                new_record = {
+                    "eval_id": f"{selected_emp['emp_id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "eval_date": str(date.today()),
+                    "slot_id": slot_id,
+                    "manager_name": mgr_data.get("manager_name"),
+                    "department": mgr_data.get("department"),
+                    "emp_id": selected_emp["emp_id"],
+                    "emp_name": selected_emp["emp_name"],
+                    "job_title": selected_emp["job_title"],
+                    "criteria": scores,
+                    "mgr_avg": mgr_avg,
+                    "strengths": strengths,
+                    "recommendation": recommendation
+                }
+                evals_db.append(new_record)
+                save_evaluations(evals_db)
+                sync_to_google_sheets(new_record)
+                st.success("تم حفظ الاعتماد بنجاح وتحديث السجلات!")
+    elif role == "hr":
+        st.title("لوحة تحكم إدارة الموارد البشرية (HR Master Control)")
 
-                    emp_avg = round(sum(x["emp_score"] for x in criteria_entries) / 10, 2)
-                    mgr_avg = round(sum(x["mgr_score"] for x in criteria_entries) / 10, 2)
-                    new_eval = {
-                        "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
-                        "slot_id": s_id,
-                        "department": mgr_info["department"],
-                        "manager_name": mgr_info["manager_name"],
-                        "emp_name": emp_name.strip(),
-                        "emp_id": emp_id.strip(),
-                        "job_title": job_title.strip(),
-                        "eval_date": str(eval_date),
-                        "criteria": criteria_entries,
-                        "emp_avg": emp_avg,
-                        "mgr_avg": mgr_avg,
-                        "strengths": strengths_txt.strip() or "—",
-                        "recommendation": recommendation_txt.strip() or "—"
+        tab1, tab2, tab3 = st.tabs(["إعدادات المديرين والبوابات الـ 10", "إدارة وتوزيع الموظفين", "سجلات التقييم والتقارير"])
+
+        with tab1:
+            st.subheader("تخصيص أسماء المديرين والأقسام وكلمات المرور للبوابات الـ 10")
+            updated_mgrs = {}
+            for sid in [str(i) for i in range(1, 11)]:
+                with st.expander(f"بوابة رقم {sid}: {managers_db[sid].get('department') or 'غير محدد'}"):
+                    c1, c2, c3 = st.columns(3)
+                    with c1:
+                        m_name = st.text_input(f"اسم المدير {sid}", value=managers_db[sid].get("manager_name", ""), key=f"mname_{sid}")
+                    with c2:
+                        m_dept = st.text_input(f"اسم القسم / الإدارة {sid}", value=managers_db[sid].get("department", ""), key=f"mdept_{sid}")
+                    with c3:
+                        m_pwd = st.text_input(f"كلمة المرور {sid}", value=managers_db[sid].get("password", ""), key=f"mpwd_{sid}", type="password")
+                    updated_mgrs[sid] = {
+                        "slot_id": sid,
+                        "manager_name": m_name,
+                        "department": m_dept,
+                        "password": m_pwd
                     }
-                    evaluations.append(new_eval)
-                    save_evaluations(evaluations)
-                    st.session_state.last_saved_eval = new_eval
+            if st.button("حفظ إعدادات البوابات"):
+                save_managers(updated_mgrs)
+                st.success("تم حفظ إعدادات البوابات والمديرين بنجاح.")
 
-                    details_str = " | ".join([f"{c['title'].split('|')[0].strip()}: موظف({c['emp_score']}) / مدير({c['mgr_score']})" for c in criteria_entries])
-                    sync_to_google_sheets({
-                        "action": "save_eval",
-                        "eval_date": str(eval_date),
-                        "slot_id": s_id,
-                        "department": mgr_info["department"],
-                        "manager_name": mgr_info["manager_name"],
-                        "emp_name": emp_name.strip(),
-                        "emp_id": emp_id.strip(),
-                        "job_title": job_title.strip(),
-                        "emp_avg": emp_avg,
-                        "mgr_avg": mgr_avg,
-                        "strengths": strengths_txt.strip() or "—",
-                        "recommendation": recommendation_txt.strip() or "—",
-                        "criteria_details": details_str
+        with tab2:
+            st.subheader("إضافة أو تعديل موظف في البوابات")
+            target_slot = st.selectbox("اختر البوابة:", options=[str(i) for i in range(1, 11)], format_func=lambda x: managers_db[x].get("department") or f"بوابة {x}")
+            col_a, col_b, col_c = st.columns(3)
+            with col_a:
+                new_eid = st.text_input("الرقم الوظيفي الجديد")
+            with col_b:
+                new_ename = st.text_input("اسم الموظف الكامل")
+            with col_c:
+                new_job = st.text_input("المسمى الوظيفي")
+
+            if st.button("إضافة الموظف للبوابة"):
+                if new_eid and new_ename:
+                    if target_slot not in employees_db:
+                        employees_db[target_slot] = []
+                    employees_db[target_slot].append({
+                        "emp_id": new_eid,
+                        "emp_name": new_ename,
+                        "job_title": new_job
                     })
+                    save_employees(employees_db)
+                    st.success(f"تمت إضافة الموظف {new_ename} بنجاح.")
+                else:
+                    st.error("يرجى إدخال الرقم الوظيفي واسم الموظف على الأقل.")
 
-            if st.session_state.last_saved_eval and st.session_state.last_saved_eval.get("slot_id") == s_id:
-                ev_done = st.session_state.last_saved_eval
-                st.success(f"تم اعتماد وحفظ تقييم الموظف **{ev_done['emp_name']}** بنجاح.")
-                r_c1, r_c2 = st.columns(2)
-                with r_c1:
-                    st.markdown(f"""
-                    <div class="result-card">
-                        <div class="label">متوسط تقييم الموظف</div>
-                        <div class="val">{ev_done['emp_avg']} / 5</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                with r_c2:
-                    st.markdown(f"""
-                    <div class="result-card">
-                        <div class="label">التقييم النهائي المعتمد (المدير المباشر)</div>
-                        <div class="val">{ev_done['mgr_avg']} / 5</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                st.write("")
+        with tab3:
+            st.subheader("سجلات التقييم المعتمدة وتصدير ملفات Excel")
+            if not evals_db:
+                st.info("لا توجد تقييمات مسجلة حتى الآن.")
+            else:
+                df_evals = pd.DataFrame([{
+                    "تاريخ التقييم": x["eval_date"],
+                    "القسم": x["department"],
+                    "اسم الموظف": x["emp_name"],
+                    "الرقم الوظيفي": x["emp_id"],
+                    "متوسط تقييم المدير": x["mgr_avg"]
+                } for x in evals_db])
+                st.dataframe(df_evals, use_container_width=True)
+
+                st.markdown("### تحميل نموذج Excel لأي موظف:")
+                eval_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['eval_date']}": e for e in evals_db}
+                chosen_eval_label = st.selectbox("اختر التقييم للتحميل:", options=list(eval_options.keys()))
+                chosen_eval = eval_options[chosen_eval_label]
+
+                excel_bytes = generate_individual_excel(chosen_eval)
                 st.download_button(
-                    label=f"تحميل استمارة الإكسل المعتمدة للموظف: {ev_done['emp_name']} (.xlsx)",
-                    data=generate_individual_excel(ev_done),
-                    file_name=f"تقييم_{ev_done['emp_name']}_{ev_done['emp_id']}.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key=f"instant_dl_{ev_done['id']}",
-                    use_container_width=True
+                    label="📥 تحميل تقييم الموظف بصيغة Excel (A4)",
+                    data=excel_bytes,
+                    file_name=f"Tecmo_Evaluation_{chosen_eval['emp_id']}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 )
 
-    with tab_emp_list:
-        st.subheader(f"👥 موظفو قسم: {mgr_info['department'] or 'القسم'} ({len(dept_employees)} موظف)")
-        with st.container(border=True):
-            st.markdown("#### ➕ إضافة موظف جديد للقائمة")
-            c_add1, c_add2, c_add3 = st.columns(3)
-            with c_add1:
-                new_e_name = st.text_input("اسم الموظف الكامل *:", key=f"add_en_{s_id}")
-            with c_add2:
-                new_e_id = st.text_input("الرقم الوظيفي *:", key=f"add_ei_{s_id}")
-            with c_add3:
-                new_e_job = st.text_input("المسمى الوظيفي *:", key=f"add_ej_{s_id}")
-            if st.button("إضافة الموظف للقائمة", type="primary"):
-                if not new_e_name.strip() or not new_e_id.strip() or not new_e_job.strip():
-                    st.error("يرجى تعبئة الاسم والرقم الوظيفي والمسمى الوظيفي.")
-                else:
-                    dept_employees.append({
-                        "emp_name": new_e_name.strip(),
-                        "emp_id": new_e_id.strip(),
-                        "job_title": new_e_job.strip()
-                    })
-                    all_employees[s_id] = dept_employees
-                    save_employees(all_employees)
-                    sync_to_google_sheets({
-                        "action": "save_employees",
-                        "slot_id": s_id,
-                        "department": mgr_info["department"],
-                        "employees": dept_employees
-                    })
-                    st.success(f"تمت إضافة **{new_e_name.strip()}** بنجاح.")
-                    st.rerun()
-
-        st.divider()
-        for idx_e, emp_item in enumerate(dept_employees):
-            ec1, ec2 = st.columns([5, 1])
-            with ec1:
-                st.write(f"**{idx_e + 1}. {emp_item['emp_name']}** — الرقم الوظيفي: `{emp_item['emp_id']}` — المسمى: {emp_item['job_title']}")
-            with ec2:
-                if st.button("حذف", key=f"del_emp_list_{s_id}_{idx_e}"):
-                    dept_employees.pop(idx_e)
-                    all_employees[s_id] = dept_employees
-                    save_employees(all_employees)
-                    sync_to_google_sheets({
-                        "action": "save_employees",
-                        "slot_id": s_id,
-                        "department": mgr_info["department"],
-                        "employees": dept_employees
-                    })
-                    st.rerun()
-
-    with tab_records:
-        my_evals = [e for e in evaluations if str(e.get("slot_id")) == s_id]
-        if not my_evals:
-            st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن.")
-        else:
-            st.success(f"إجمالي الموظفين المقيّمين في قسم **{mgr_info['department']}**: **{len(my_evals)}**")
-            zip_buffer = io.BytesIO()
-            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                for ev in my_evals:
-                    safe_name = f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx".replace(" ", "_")
-                    zf.writestr(safe_name, generate_individual_excel(ev))
-            st.download_button(
-                label="تحميل جميع ملفات القسم دفعة واحدة (ملف إكسل مستقل لكل موظف - ZIP)",
-                data=zip_buffer.getvalue(),
-                file_name=f"تقييمات_{mgr_info['department']}.zip",
-                mime="application/zip"
-            )
-            st.divider()
-            for ev in reversed(my_evals):
-                with st.container(border=True):
-                    rc1, rc2 = st.columns([3, 1])
-                    with rc1:
-                        st.markdown(f"**{ev['emp_name']}** ({ev['job_title']}) — الرقم الوظيفي: `{ev['emp_id']}`")
-                        st.caption(f"التاريخ: {ev['eval_date']} | تقييم الموظف: {ev['emp_avg']} / 5 | **تقييم المدير المعتمد: {ev['mgr_avg']} / 5**")
-                        st.write(f"**نقاط القوة:** {ev['strengths']} &nbsp;|&nbsp; **التوصية:** {ev['recommendation']}")
-                    with rc2:
-                        excel_bytes = generate_individual_excel(ev)
-                        st.download_button(
-                            label="تحميل إكسل الموظف",
-                            data=excel_bytes,
-                            file_name=f"تقييم_{ev['emp_name']}_{ev['emp_id']}.xlsx",
-                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            key=f"dl_emp_{ev['id']}",
-                            use_container_width=True
-                        )
-
-    with tab_settings:
-        st.subheader("إعدادات المدير والقسم وكلمة المرور")
-        with st.container(border=True):
-            new_mgr_name = st.text_input("اسم المدير المباشر:", value=mgr_info["manager_name"])
-            new_dept_name = st.text_input("اسم القسم / الإدارة:", value=mgr_info["department"])
-            new_pwd = st.text_input("كلمة المرور الخاصة ببوابتك:", value=mgr_info["password"], type="password")
-            if st.button("حفظ وتحديث الإعدادات", type="primary"):
-                if not new_mgr_name.strip() or not new_dept_name.strip() or not new_pwd.strip():
-                    st.error("يرجى تعبئة الاسم والقسم وكلمة المرور.")
-                else:
-                    managers[s_id]["manager_name"] = new_mgr_name.strip()
-                    managers[s_id]["department"] = new_dept_name.strip()
-                    managers[s_id]["password"] = new_pwd.strip()
-                    save_managers(managers)
-                    sync_to_google_sheets({
-                        "action": "save_manager",
-                        "slot_id": s_id,
-                        "manager_name": new_mgr_name.strip(),
-                        "department": new_dept_name.strip(),
-                        "password": new_pwd.strip()
-                    })
-                    st.success("تم حفظ بياناتك وتحديث كلمة المرور بنجاح.")
-                    st.rerun()
-
-elif st.session_state.hr_unlocked:
-    c_hr1, c_hr2 = st.columns([4, 1])
-    with c_hr1:
-        st.subheader("لوحة متابعة الإدارة العليا والموارد البشرية")
-    with c_hr2:
-        if st.button("إغلاق لوحة الإدارة", use_container_width=True):
-            st.session_state.hr_unlocked = False
-            st.rerun()
-
-    if not evaluations:
-        st.info("لا توجد تقييمات مسجلة من المديرين حتى الآن.")
-    else:
-        df_all = pd.DataFrame([{
-            "البوابة": f"#{e['slot_id']}",
-            "القسم": e["department"],
-            "المدير المباشر": e["manager_name"],
-            "اسم الموظف": e["emp_name"],
-            "الرقم الوظيفي": e["emp_id"],
-            "المسمى الوظيفي": e["job_title"],
-            "تقييم الموظف (من 5)": e["emp_avg"],
-            "تقييم المدير (من 5)": e["mgr_avg"],
-            "نقاط القوة": e["strengths"],
-            "التوصية": e["recommendation"],
-            "التاريخ": e["eval_date"]
-        } for e in evaluations])
-        st.dataframe(df_all, use_container_width=True)
-
-st.divider()
-st.markdown("<div style='text-align: center; color: #475569; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
+if __name__ == "__main__":
+    main()
