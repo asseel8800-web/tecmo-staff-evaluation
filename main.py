@@ -471,7 +471,7 @@ def generate_individual_excel(ev):
         ws.column_dimensions["D"].width = 32
 
     return output.getvalue()
-def main():
+    def main():
     managers_db = load_managers()
     employees_db = load_employees()
     evals_db = load_evaluations()
@@ -481,12 +481,12 @@ def main():
     st.sidebar.caption("تطوير وتصميم: أسيل الأسمري")
     st.sidebar.markdown("---")
 
-    if "logged_in" not in st.sidebar.session_state:
-        st.sidebar.session_state["logged_in"] = False
-        st.sidebar.session_state["role"] = None
-        st.sidebar.session_state["slot_id"] = None
+    if "logged_in" not in st.session_state:
+        st.session_state["logged_in"] = False
+        st.session_state["role"] = None
+        st.session_state["slot_id"] = None
 
-    if not st.sidebar.session_state["logged_in"]:
+    if not st.session_state["logged_in"]:
         mode = st.sidebar.radio("اختر نوع الدخول:", ["دخول المدير المباشر", "دخول الموارد البشرية (HR Admin)"])
         if mode == "دخول المدير المباشر":
             slot_options = [
@@ -502,9 +502,9 @@ def main():
             if st.sidebar.button("تسجيل الدخول"):
                 mgr_info = managers_db[selected_slot]
                 if pwd == mgr_info.get("password"):
-                    st.sidebar.session_state["logged_in"] = True
-                    st.sidebar.session_state["role"] = "manager"
-                    st.sidebar.session_state["slot_id"] = selected_slot
+                    st.session_state["logged_in"] = True
+                    st.session_state["role"] = "manager"
+                    st.session_state["slot_id"] = selected_slot
                     st.rerun()
                 else:
                     st.sidebar.error("كلمة المرور غير صحيحة.")
@@ -512,23 +512,23 @@ def main():
             hr_pwd = st.sidebar.text_input("كلمة مرور إدارة الموارد البشرية:", type="password")
             if st.sidebar.button("دخول HR"):
                 if hr_pwd == HR_MASTER_PASS:
-                    st.sidebar.session_state["logged_in"] = True
-                    st.sidebar.session_state["role"] = "hr"
-                    st.sidebar.session_state["slot_id"] = None
+                    st.session_state["logged_in"] = True
+                    st.session_state["role"] = "hr"
+                    st.session_state["slot_id"] = None
                     st.rerun()
                 else:
                     st.sidebar.error("كلمة مرور الموارد البشرية غير صحيحة.")
         st.stop()
     else:
         if st.sidebar.button("تسجيل الخروج"):
-            st.sidebar.session_state["logged_in"] = False
-            st.sidebar.session_state["role"] = None
-            st.sidebar.session_state["slot_id"] = None
+            st.session_state["logged_in"] = False
+            st.session_state["role"] = None
+            st.session_state["slot_id"] = None
             st.rerun()
 
-    role = st.sidebar.session_state["role"]
+    role = st.session_state["role"]
     if role == "manager":
-        slot_id = st.sidebar.session_state["slot_id"]
+        slot_id = st.session_state["slot_id"]
         mgr_data = managers_db[slot_id]
         dept_title = mgr_data.get("department") or f"الإدارة رقم {slot_id}"
         st.sidebar.info(f"المشرف الحالي: **{mgr_data.get('manager_name')}**\n\nالقسم: **{dept_title}**")
@@ -536,35 +536,9 @@ def main():
         st.sidebar.success("أنت الآن في لوحة تحكم الموارد البشرية (HR)")
 
     if role == "manager":
-        slot_id = st.sidebar.session_state["slot_id"]
-        mgr_data = managers_db[slot_id]
-        emp_list = employees_db.get(slot_id, [])
+        slot_id = st.session_state["slot_id"]
 
-        st.title(f"بوابة التقييم — {mgr_data.get('department')}")
-        st.markdown("يرجى اختيار الموظف وتعبئة التقييم أدناه:")
-
-        if not emp_list:
-            st.warning("لا يوجد موظفون معرفون في هذه البوابة حالياً.")
-            st.stop()
-
-        emp_options = {f"{e['emp_name']} ({e['emp_id']}) - {e['job_title']}": e for e in emp_list}
-        selected_emp_key = st.selectbox("اختر الموظف:", options=list(emp_options.keys()))
-        selected_emp = emp_options[selected_emp_key]
-
-        with st.form("evaluation_form"):
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.text_input("اسم الموظف", value=selected_emp["emp_name"], disabled=True)
-            with col2:
-                st.text_input("الرقم الوظيفي", value=selected_emp["emp_id"], disabled=True)
-            with col3:
-                st.text_input("المسمى الوظيفي", value=selected_emp["job_title"], disabled=True)
-
-            st.markdown("### معايير التقييم (من 5)")
-            scores = []
-            for idx, (title, desc) in enumerate(CRITERIA_LIST):
-                st.markdown(f"**{title}** — *{desc}*")
-                s = st.slider("درجة التقييم", min_value=1, max_value=5, value=4, key=f"score_{idx}")
+            
                 scores.append({"title": title, "mgr_score": s})
 
             mgr_avg = round(sum(item["mgr_score"] for item in scores) / len(scores), 2)
