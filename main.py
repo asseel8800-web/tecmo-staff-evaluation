@@ -246,6 +246,198 @@ CRITERIA_LIST = [
     ("2. جودة العمل | Quality of Work", "ينتج عملاً دقيقاً وشاملاً وعالي الجودة وفق المعايير المعتمدة."),
     ("3. الإنتاجية والكفاءة | Productivity & Efficiency", "يُكمل المهام في الوقت المناسب ويلتزم بالمواعيد النهائية."),
     ("4. التواصل الفعّال | Communication", "يتواصل بوضوح وفعالية مع الزملاء والمشرفين والعملاء."),
+    ("5. العمل الجماعي والتعاون | Teamwork & Collaboration", "يعمل بروح الفريق ويساهم في خلق بيئة عمل إيجابية."),
+    ("6. حل المشكلات والمبادرة | Problem-Solving & Initiative", "يُظهر القدرة على معالجة التحديات واتخاذ المبادرة والابتكار."),
+    ("7. القدرة على التكيف والمرونة | Adaptability & Flexibility", "يتكيف بمرونة مع تغييرات العمل ويتحمل المسؤوليات الجديدة."),
+    ("8. الاعتمادية والانضباط | Dependability & Punctuality", "موثوق به في إنجاز الأعمال والالتزام بمواعيد الحضور."),
+    ("9. الالتزام بأنظمة وسياسات الشركة | Observing Company Policies", "يلتزم بلوائح الشركة ومعايير الأمن والسلامة ويحافظ على ممتلكاتها."),
+    ("10. تحمل المسؤولية والتطوير المستمر | Responsibility & Development", "القدرة على العمل دون مراقبة مستمرة والسعي لتطوير مستوى الأداء.")
+]
+
+def load_json(path, default_val):
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    save_json(path, default_val)
+    return default_val
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def sync_to_google_sheets(payload):
+    if GOOGLE_SHEETS_WEBHOOK_URL.startswith("https://"):
+        try:
+            requests.post(GOOGLE_SHEETS_WEBHOOK_URL, json=payload, timeout=8)
+        except Exception:
+            pass
+
+def generate_individual_excel(ev):
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        wb = writer.book
+        ws = wb.create_sheet(title="Evaluation_Form")
+        if "Sheet" in wb.sheetnames:
+            del wb["Sheet"]
+        ws.views.sheetView[0].rightToLeft = True
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 1
+        ws.page_setup.orientation = ws.ORIENTATION_PORTRAIT
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+
+        navy_fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+        sub_fill = PatternFill(start_color="E0E7FF", end_color="E0E7FF", fill_type="solid")
+        gray_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+        gold_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+        white_bold = Font(color="FFFFFF", bold=True, size=13)
+        header_bold = Font(color="1E2B8F", bold=True, size=11)
+        regular_font = Font(color="0F172A", size=11)
+        bold_font = Font(color="0F172A", bold=True, size=11)
+        thin_side = Side(style="thin", color="94A3B8")
+        border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+        ws.row_dimensions[1].height = 64
+        ws.merge_cells("A1:D1")
+        ws["A1"] = "نموذج تقييم الأداء الوظيفي | Performance Evaluation Form - Tecmo"
+        ws["A1"].fill = navy_fill
+        ws["A1"].font = white_bold
+        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+        for col in ["A", "B", "C", "D"]:
+            ws[f"{col}1"].border = border_all
+
+        img_xl = XLImage(build_official_ta_logo())
+        img_xl.width = 76
+        img_xl.height = 76
+        ws.add_image(img_xl, "D1")
+
+        info_rows = [
+            ("اسم الموظف | Employee Name:", ev["emp_name"], "الرقم الوظيفي | Employee No:", ev["emp_id"]),
+            ("المسمى الوظيفي | Job Title:", ev["job_title"], "الإدارة / القسم | Department:", ev["department"]),
+            ("المدير المباشر | Direct Manager:", ev["manager_name"], "تاريخ التقييم | Date:", ev["eval_date"])
+        ]
+        for idx, (l1, v1, l2, v2) in enumerate(info_rows, start=3):
+            ws.row_dimensions[idx].height = 28
+            ws[f"A{idx}"], ws[f"B{idx}"], ws[f"C{idx}"], ws[f"D{idx}"] = l1, v1, l2, v2
+            for col in ["A", "C"]:
+                ws[f"{col}{idx}"].fill = gray_fill
+                ws[f"{col}{idx}"].font = bold_font
+                ws[f"{col}{idx}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+                ws[f"{col}{idx}"].border = border_all
+            for col in ["B", "D"]:
+                ws[f"{col}{idx}"].font = regular_font
+                ws[f"{col}{idx}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                ws[f"{col}{idx}"].border = border_all
+
+        start_tbl = 7
+        ws.row_dimensions[start_tbl].height = 32
+        ws.merge_cells(f"B{start_tbl}:C{start_tbl}")
+        ws[f"A{start_tbl}"] = "م"
+        ws[f"B{start_tbl}"] = "معيار التقييم | Evaluation Criterion"
+        ws[f"D{start_tbl}"] = "تقييم المدير المباشر (من 5) | Manager Rating"
+        for col in ["A", "B", "C", "D"]:
+            ws[f"{col}{start_tbl}"].fill = sub_fill
+            ws[f"{col}{start_tbl}"].font = header_bold
+            ws[f"{col}{start_tbl}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            ws[f"{col}{start_tbl}"].border = border_all
+
+        for idx, crit in enumerate(ev["criteria"], start=1):
+            r_num = start_tbl + idx
+            ws.row_dimensions[r_num].height = 30
+            ws.merge_cells(f"B{r_num}:C{r_num}")
+            ws[f"A{r_num}"] = idx
+            ws[f"A{r_num}"].alignment = Alignment(horizontal="center", vertical="center")
+            ws[f"B{r_num}"] = crit["title"]
+            ws[f"B{r_num}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+            ws[f"D{r_num}"] = f"{crit['mgr_score']} / 5"
+            ws[f"D{r_num}"].alignment = Alignment(horizontal="center", vertical="center")
+            for col in ["A", "B", "C", "D"]:
+                ws[f"{col}{r_num}"].font = regular_font
+                ws[f"{col}{r_num}"].border = border_all
+
+        fin_row = start_tbl + 11
+        ws.row_dimensions[fin_row].height = 32
+        ws.merge_cells(f"A{fin_row}:C{fin_row}")
+        ws[f"A{fin_row}"] = "التقييم النهائي المعتمد (المتوسط من 5) | Final Evaluation (Out of 5)"
+        ws[f"D{fin_row}"] = f"{ev['mgr_avg']} / 5"
+        for col in ["A", "B", "C", "D"]:
+            ws[f"{col}{fin_row}"].fill = gold_fill
+            ws[f"{col}{fin_row}"].font = bold_font
+            ws[f"{col}{fin_row}"].border = border_all
+            ws[f"{col}{fin_row}"].alignment = Alignment(horizontal="right" if col != "D" else "center", vertical="center", wrap_text=True)
+
+        str_row = fin_row + 2
+        ws.row_dimensions[str_row].height = 46
+        ws[f"A{str_row}"] = "نقاط القوة | Strengths:"
+        ws[f"A{str_row}"].fill = gray_fill
+        ws[f"A{str_row}"].font = bold_font
+        ws[f"A{str_row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        ws[f"A{str_row}"].border = border_all
+        ws.merge_cells(f"B{str_row}:D{str_row}")
+        ws[f"B{str_row}"] = ev["strengths"]
+        ws[f"B{str_row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        for col in ["B", "C", "D"]:
+            ws[f"{col}{str_row}"].border = border_all
+
+        rec_row = str_row + 1
+        ws.row_dimensions[rec_row].height = 46
+        ws[f"A{rec_row}"] = "التوصية | Recommendation:"
+        ws[f"A{rec_row}"].fill = gray_fill
+        ws[f"A{rec_row}"].font = bold_font
+        ws[f"A{rec_row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        ws[f"A{rec_row}"].border = border_all
+        ws.merge_cells(f"B{rec_row}:D{rec_row}")
+        ws[f"B{rec_row}"] = ev["recommendation"]
+        ws[f"B{rec_row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        for col in ["B", "C", "D"]:
+            ws[f"{col}{rec_row}"].border = border_all
+
+        sig_row = rec_row + 2
+        ws.row_dimensions[sig_row].height = 48
+        ws.merge_cells(f"A{sig_row}:B{sig_row}")
+        ws[f"A{sig_row}"] = "توقيع الموظف | Employee Signature:\n............................................................"
+        ws[f"A{sig_row}"].font = bold_font
+        ws[f"A{sig_row}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        ws.merge_cells(f"C{sig_row}:D{sig_row}")
+        ws[f"C{sig_row}"] = "توقيع المدير المباشر | Direct Manager Signature:\n............................................................"
+        ws[f"C{sig_row}"].font = bold_font
+        ws[f"C{sig_row}"].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        for col in ["A", "B", "C", "D"]:
+            ws[f"{col}{sig_row}"].border = border_all
+
+        copy_row = sig_row + 2
+        ws.row_dimensions[copy_row].height = 24
+        ws.merge_cells(f"A{copy_row}:D{copy_row}")
+        ws[f"A{copy_row}"] = "تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved"
+        ws[f"A{copy_row}"].font = Font(color="64748B", size=9, bold=True)
+        ws[f"A{copy_row}"].alignment = Alignment(horizontal="center", vertical="center")
+
+        ws.column_dimensions["A"].width = 30
+        ws.column_dimensions["B"].width = 45
+        ws.column_dimensions["C"].width = 30
+        ws.column_dimensions["D"].width = 32
+    return output.getvalue()
+
+def main():
+    managers_db = load_json(MANAGERS_FILE, DEFAULT_MANAGERS)
+    employees_db = load_json(EMPLOYEES_FILE, DEFAULT_EMPLOYEES)
+    evals_db = load_json(EVALS_FILE, [])
+
+    if "logged_in" not in st.session_state:
+        st.session_state["logged_in"] = False
+        st.session_state["role"] = None
+        st.session_state["slot_id"] = None
+
+    is_logged_in = st.session_state["logged_in"]
+    if is_logged_in:
+        st.markdown("<style>section[data-testid='stSidebar'], button[data-testid='collapsedControl'] { display: none !important; }</style>", unsafe_allow_html=True)
+
+    st.markdown("<style>html, body, [class*='css'] { direction: rtl; text-align: right; }</style>", unsafe_allow_html=True)
+
+    with open(build_official_ta_logo(), "rb") as f_logo:
+        b64_logo = base64.b64encode(f_logo.read()).decode("utf-8")
+
+    st.markdown(f"""
 
                         st.text_input("الرقم الوظيفي | Employee No:", value=selected_emp["emp_id"], disabled=True)
                     with col2:
