@@ -140,34 +140,113 @@ DEFAULT_EMPLOYEES = {
         {"emp_id": "166", "emp_name": "SARDAR MUHAMMAD HUMAYUN KABIR", "job_title": "Technician Mechanical"},
         {"emp_id": "177", "emp_name": "ABUL EASIN MOLLA", "job_title": "Welder"},
         {"emp_id": "181", "emp_name": "MAHIJU ACHAM VEETTIL", "job_title": "Welder"},
+        {"emp_id": "256", "emp_name": "SAMEERALI PEECHAM VEETTIL", "job_title": "Technician Electrical"},
+        {"emp_id": "258", "emp_name": "SHAH BAKHT RAWAN", "job_title": "Technician Mechanical"},
+        {"emp_id": "259", "emp_name": "AL MAMUN SIKDER LINCON ABDUL MALEKH SIKDER", "job_title": "Technician - Mechanical"},
+        {"emp_id": "260", "emp_name": "CHANOAR SOHRAB HOSSAIN", "job_title": "Welder"},
+        {"emp_id": "273", "emp_name": "SANJU JOHN", "job_title": "Technician - Electrical"},
+        {"emp_id": "274", "emp_name": "VASUDEVAN SREEJITH", "job_title": "Technician - Mechanical"},
+        {"emp_id": "281", "emp_name": "KISHAN BISWAKARMA", "job_title": "Helper - Mechanical"},
+        {"emp_id": "323", "emp_name": "NARESH KUMAR CHAUDHARY", "job_title": "Helper - Mechanical"},
+        {"emp_id": "349", "emp_name": "MOHAMMAD SHARIF", "job_title": "Technician - Mechanical"},
+        {"emp_id": "399", "emp_name": "DINTO PANANCHERY JOHNY", "job_title": "Technician - Electrical"},
+        {"emp_id": "401", "emp_name": "ABDUL SADIK MALIGE", "job_title": "Technician - Mechanical"},
+        {"emp_id": "413", "emp_name": "JUBY VARGHEESE", "job_title": "Technician - Mechanical"},
+        {"emp_id": "421", "emp_name": "JOB KALISTU", "job_title": "Technician - Electrical"},
+        {"emp_id": "433", "emp_name": "MANU KUMAR NAIKKATTUMANNIL MURALEEDI", "job_title": "Technician - Electrical"},
+        {"emp_id": "440", "emp_name": "RAJU SK", "job_title": "Machinist"},
+        {"emp_id": "445", "emp_name": "MAHESH KUMAR MURUKAN", "job_title": "Technician - Mechanical"},
+        {"emp_id": "449", "emp_name": "SINU VARGHESE", "job_title": "Technician - Electrical"},
+        {"emp_id": "451", "emp_name": "HEMANTH JOSE", "job_title": "Welder"},
+        {"emp_id": "453", "emp_name": "TINSU THOMAS", "job_title": "Technician - Electrical"},
+        {"emp_id": "462", "emp_name": "BINDESHWAR MAHATO", "job_title": "Technician - Mechanical"},
+        {"emp_id": "463", "emp_name": "RAJINDRA CHAMAR", "job_title": "Technician - Mechanical"},
+        {"emp_id": "473", "emp_name": "ERNIE TAYAB PASTRANA", "job_title": "Technician - Mechanical"},
+        {"emp_id": "481", "emp_name": "MANJIT KUMAR MAGHRAIT", "job_title": "Technician - Mechanical"},
+        {"emp_id": "482", "emp_name": "BIRBAHADUR SUNAR", "job_title": "Technician - Mechanical"},
+        {"emp_id": "484", "emp_name": "RAJESHWAR MANDAL", "job_title": "Formen - Mechanical"},
+        {"emp_id": "533", "emp_name": "AMIRUL ISLAM", "job_title": "Welder"},
+        {"emp_id": "577", "emp_name": "RANJIT KUMAR MANDAL", "job_title": "General Vehicle Driver"},
+        {"emp_id": "579", "emp_name": "SUKUR SHEIKH", "job_title": "wolder"},
+        {"emp_id": "582", "emp_name": "BISHNU BISWAKARMA", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "583", "emp_name": "SHIVNATH KUMAR MANDAL", "job_title": "TECHNICIAN MECHANICAL"},
+        {"emp_id": "585", "emp_name": "MOHAMMES ZAHIRUL ALAM", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "586", "emp_name": "MD RAFIQ ISLAM", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "601", "emp_name": "MD HELALUDDIN SHEIKH", "job_title": "TECHNICIAN MECHANICAL"},
+        {"emp_id": "604", "emp_name": "ABI WILSON", "job_title": "SAFETY OFFICER"},
+        {"emp_id": "605", "emp_name": "SANDEEP SURENDRAN", "job_title": "SAFETY OFFICER"},
+        {"emp_id": "607", "emp_name": "MD ANAMUL", "job_title": "SAFETY OFFICER"},
+        {"emp_id": "608", "emp_name": "MD SHAKEL AHMED", "job_title": "Technician - Mechanical"},
+        {"emp_id": "612", "emp_name": "SANJAY MANDAL", "job_title": "MECHANICAL ASSISTANT TECHBICIAN"},
+        {"emp_id": "616", "emp_name": "MD NAHID HOSSEN", "job_title": "Electrical maintenance technician"},
+        {"emp_id": "627", "emp_name": "HUSNI MUBAROK FIKRI", "job_title": "Electrical maintenance technician"},
+        {"emp_id": "628", "emp_name": "ABDUL LATIF SAEFUL UYUN", "job_title": "Electrician assistant generating stations"},
+        {"emp_id": "629", "emp_name": "ENTANG SALIM", "job_title": "Gas turbine mechanical assistant"},
+        {"emp_id": "630", "emp_name": "DEDI NURYANA AAHSUPRIADI", "job_title": "Gas turbine mechanical assistant"},
+        {"emp_id": "632", "emp_name": "KAMIL SARDAR", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "644", "emp_name": "CHITHU SUBHASH", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "645", "emp_name": "SAYED AMIN AHMAD MASUM", "job_title": "SAFETY OFFICER"},
+        {"emp_id": "646", "emp_name": "MD JAKIR HOSSAIN", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "650", "emp_name": "PULOK SARKER", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "651", "emp_name": "JAKIR HOSSAIN", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "654", "emp_name": "FAZIL WAJID ALI", "job_title": "Workshop worker"},
+        {"emp_id": "657", "emp_name": "CHHEDI SADA", "job_title": "Workshop worker"},
+        {"emp_id": "659", "emp_name": "KRISHNA KUMAR MANDAL", "job_title": "Workshop worker"},
+        {"emp_id": "666", "emp_name": "SAJIB SHEIKH", "job_title": "Workshop worker"},
+        {"emp_id": "667", "emp_name": "AJU ADAM ALI", "job_title": "Workshop worker"},
+        {"emp_id": "668", "emp_name": "ALMAS MOLLA", "job_title": "Workshop worker"},
+        {"emp_id": "669", "emp_name": "AKRAM KHAN", "job_title": "SAFETY OFFICER"},
+        {"emp_id": "670", "emp_name": "MOHAMMED FAISAL KHAN", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "671", "emp_name": "ABDUL WAHID ABDUL SATTAR", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "674", "emp_name": "MD SOBZU AHMED", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "675", "emp_name": "ASHRAFUL ALAM", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "677", "emp_name": "FEROZ YEASIN MOLLAH", "job_title": "WELDER"},
+        {"emp_id": "678", "emp_name": "RUDIAWAN FAUZIAH RONJI", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "679", "emp_name": "SYARIP HIDAYATULOH SOLIHIN", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "681", "emp_name": "DEDE MIFTAH AAH SUPRIADI", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "682", "emp_name": "IMAM ROSIDIN YAYA", "job_title": "MECHANICAL HELPER"},
+        {"emp_id": "684", "emp_name": "RENJITH RADHAKRISHNAN NAIR", "job_title": "Driver"},
+        {"emp_id": "686", "emp_name": "MUHAMMEDALI THATTAYIL", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "688", "emp_name": "BILLAL MOLLA", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "689", "emp_name": "IMDADUL ISLAM REDOY", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "690", "emp_name": "RAFIQUL ISLAM", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "691", "emp_name": "IMRAN HOSSAIN", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "692", "emp_name": "LINGTON SIKDER", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "697", "emp_name": "MD NAIMUR RAHAMAN", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "704", "emp_name": "CHANDRAJIT KUMAR MANDAL", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "705", "emp_name": "MAHESH KUMAR MANDAL", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "708", "emp_name": "GAYATRI BISTA", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "709", "emp_name": "AZHARUDDIN SALE MOHAMMED", "job_title": "MECHANICAL ASSISTANT"},
+        {"emp_id": "712", "emp_name": "SOHEL PARVEZ", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "757", "emp_name": "MAJID JAVED BAJWA", "job_title": "ELECTRCAL & INSTRUMENT TECHNICIAN"},
+        {"emp_id": "783", "emp_name": "RENE SALVACION ELLOREN", "job_title": "Technician - Electrical"},
+        {"emp_id": "859", "emp_name": "MUZAFAR KHAN", "job_title": "MECHANICAL TECHNICIAN"},
+        {"emp_id": "883", "emp_name": "REDEWAN AHMED PURNA", "job_title": "Manufacturing Labour"},
+        {"emp_id": "898", "emp_name": "ASHID ASHRAF SULIMAN", "job_title": "Electrical Machines Maintenance Technician"},
+        {"emp_id": "918", "emp_name": "JOMAR SALENGA ROMERO", "job_title": "Work Shop Worker"},
+        {"emp_id": "928", "emp_name": "MD Shoriful islam", "job_title": "Welder"},
+        {"emp_id": "155", "emp_name": "THATTAYIL MUHAMMED RAFEEQUE", "job_title": "Mechanical Engineer"},
+        {"emp_id": "536", "emp_name": "REMIGIO DEL MUNDO DASTAS", "job_title": "Electrical Engineer"},
+        {"emp_id": "648", "emp_name": "LIJO JOHN", "job_title": "MECHANICAL ENGINEER"},
+        {"emp_id": "655", "emp_name": "SREESANTH GOPINATHAN UNNITHAN", "job_title": "ELECTRICAL Engineer"},
+        {"emp_id": "698", "emp_name": "MOSTAFA GAMAL KALHY MAHMOUD", "job_title": "Project Engineer"},
+        {"emp_id": "879", "emp_name": "ABDELLAH GHANEM ABDELLAH", "job_title": "Mechanical Engineer"},
+        {"emp_id": "901", "emp_name": "ABDULLAH RABEE AL QURIESHA", "job_title": "Electrical Engineer"},
+        {"emp_id": "911", "emp_name": "TalaL Muneer Albaqami", "job_title": "Mechanical Engineer"},
+        {"emp_id": "917", "emp_name": "Ghufun Mohsen Alsaiari", "job_title": "Electrical Engineer"},
+        {"emp_id": "919", "emp_name": "MUHAMMAD FAHAD NASEEM", "job_title": "Q E, Field Monitoring Engineer"},
+        {"emp_id": "920", "emp_name": "AHMED ALVI WARIS ALVI", "job_title": "Field engineer"}
+    ],
+    "9": [],
+    "10": []
+}
 
+CRITERIA_LIST = [
+    ("1. المعرفة والمهارات الوظيفية | Job Knowledge & Skills", "يُظهر المعرفة والمهارات الفنية المطلوبة لأداء دوره بفعالية."),
+    ("2. جودة العمل | Quality of Work", "ينتج عملاً دقيقاً وشاملاً وعالي الجودة وفق المعايير المعتمدة."),
+    ("3. الإنتاجية والكفاءة | Productivity & Efficiency", "يُكمل المهام في الوقت المناسب ويلتزم بالمواعيد النهائية."),
+    ("4. التواصل الفعّال | Communication", "يتواصل بوضوح وفعالية مع الزملاء والمشرفين والعملاء."),
 
-                with c2:
-            if st.button("تسجيل الخروج", use_container_width=True):
-                st.session_state["logged_in"] = False
-                st.session_state["role"] = None
-                st.session_state["slot_id"] = None
-                st.rerun()
-
-        tab_eval, tab_emp, tab_rec, tab_set = st.tabs([
-            "📝 نموذج تقييم موظف",
-            "👥 قائمة موظفي القسم",
-            "📂 سجل التقييمات وملفات الإكسل",
-            "⚙️ إعدادات المدير والقسم"
-        ])
-
-        with tab_eval:
-            if not emp_list:
-                st.warning("لا يوجد موظفون مدرجون في هذه البوابة حالياً. يمكنك إضافتهم من تبويب (قائمة موظفي القسم).")
-            else:
-                emp_options = {f"{e['emp_name']} ({e['emp_id']})": e for e in emp_list}
-                selected_emp_key = st.selectbox("اختر اسم الموظف المراد تقييمه:", options=list(emp_options.keys()))
-                selected_emp = emp_options[selected_emp_key]
-
-                with st.form("evaluation_form"):
-                    col1, col2, col3 = st.columns(3)
-                    with col1:
-                        st.text_input("اسم الموظف | Employee Name:", value=selected_emp["emp_name"], disabled=True)
                         st.text_input("الرقم الوظيفي | Employee No:", value=selected_emp["emp_id"], disabled=True)
                     with col2:
                         st.text_input("المسمى الوظيفي | Job Title:", value=selected_emp["job_title"], disabled=True)
