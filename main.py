@@ -524,30 +524,76 @@ def main():
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
 
-        with tab3:
+              with tab3:
             st.subheader("سجلات التقييم المعتمدة لجميع الموظفين | All Approved Evaluations")
             if not evals_db:
                 st.info("لا توجد تقييمات محفوظة حتى الآن | No evaluations recorded yet.")
             else:
-                for idx_ev, ev in enumerate(reversed(evals_db)):
+                df_summary = pd.DataFrame([{
+                    "التاريخ | Date": ev["eval_date"],
+                    "الإدارة / القسم | Department": ev["department"],
+                    "المدير المباشر | Manager": ev["manager_name"],
+                    "اسم الموظف | Employee Name": ev["emp_name"],
+                    "الرقم الوظيفي | Employee ID": ev["emp_id"],
+                    "المسمى الوظيفي | Job Title": ev["job_title"],
+                    "التقييم النهائي (من 5) | Final Rating": ev["mgr_avg"],
+                    "نقاط القوة | Strengths": ev["strengths"],
+                    "التوصية | Recommendation": ev["recommendation"]
+                } for ev in evals_db])
+
+                master_output = io.BytesIO()
+                with pd.ExcelWriter(master_output, engine="openpyxl") as writer:
+                    df_summary.to_excel(writer, index=False, sheet_name="All_Evaluations")
+                    ws_m = writer.sheets["All_Evaluations"]
+                    ws_m.views.sheetView[0].rightToLeft = True
+                    for col_cells in ws_m.columns:
+                        ws_m.column_dimensions[col_cells[0].column_letter].width = 26
+
+                col_top1, col_top2 = st.columns([3, 1])
+                with col_top1:
+                    st.download_button(
+                        label="📊 تحميل تقرير جميع الموظفين الشامل في ملف واحد | Download Master Excel (.xlsx)",
+                        data=master_output.getvalue(),
+                        file_name=f"Tecmo_All_Staff_Evaluations_{date.today()}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        type="primary",
+                        use_container_width=True
+                    )
+                with col_top2:
+                    if st.button("🗑️ مسح جميع السجلات (بداية سنة جديدة) | Clear All Records", use_container_width=True):
+                        save_json(EVALS_FILE, [])
+                        st.success("تم مسح جميع السجلات بنجاح | All Records Cleared.")
+                        st.rerun()
+
+                st.divider()
+                st.dataframe(df_summary, use_container_width=True)
+                st.markdown("#### إدارة السجلات الفردية | Individual Records Management")
+
+                for idx_ev in range(len(evals_db) - 1, -1, -1):
+                    ev = evals_db[idx_ev]
                     with st.container(border=True):
-                        col_1, col_2 = st.columns([3, 1])
+                        col_1, col_2, col_3 = st.columns([3, 1, 1])
                         with col_1:
                             st.markdown(f"**{ev['emp_name']}** ({ev['emp_id']}) — **{ev['job_title']}**")
                             st.caption(f"Dept: {ev['department']} | Manager: {ev['manager_name']} | Date: {ev['eval_date']}")
                             st.markdown(f"**التقييم النهائي المعتمد | Final Rating:** `{ev['mgr_avg']} / 5`")
                         with col_2:
                             st.download_button(
-                                label="📥 تحميل Excel | Download",
+                                label="📥 إكسل فردي | Excel",
                                 data=generate_individual_excel(ev),
                                 file_name=f"Tecmo_Evaluation_{ev['emp_name']}_{ev['emp_id']}.xlsx",
                                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                 key=f"hr_dl_{ev['eval_id']}_{idx_ev}",
                                 use_container_width=True
                             )
+                        with col_3:
+                            if st.button("🗑️ مسح | Delete", key=f"hr_del_ev_{ev['eval_id']}_{idx_ev}", use_container_width=True):
+                                evals_db.pop(idx_ev)
+                                save_json(EVALS_FILE, evals_db)
+                                st.rerun()
 
     st.divider()
-    st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2025</div>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2026</div>", unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
