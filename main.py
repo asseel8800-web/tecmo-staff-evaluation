@@ -524,7 +524,7 @@ def main():
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
 
-              with tab3:
+        with tab3:
             st.subheader("سجلات التقييم المعتمدة لجميع الموظفين | All Approved Evaluations")
             if not evals_db:
                 st.info("لا توجد تقييمات محفوظة حتى الآن | No evaluations recorded yet.")
