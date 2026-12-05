@@ -541,7 +541,7 @@ def main():
                     "التوصية | Recommendation": ev["recommendation"]
                 } for ev in evals_db])
 
-                      master_output = io.BytesIO()
+                master_output = io.BytesIO()
                 with pd.ExcelWriter(master_output, engine="openpyxl") as writer:
                     df_summary.to_excel(writer, index=False, sheet_name="All_Evaluations", startrow=3)
                     ws_m = writer.sheets["All_Evaluations"]
