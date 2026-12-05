@@ -228,15 +228,13 @@ def generate_individual_excel(ev):
         for col in ["B", "C", "D"]:
             ws[f"{col}21"].border = border_all
 
-        ws.row_dimensions[23].height = 48
-        ws.merge_cells("A23:B23")
-        ws["A23"] = "توقيع الموظف | Employee Signature:\n............................................................"
+            ws.row_dimensions[23].height = 48
+        ws.merge_cells("A23:D23")
+        ws["A23"] = "توقيع المدير المباشر | Direct Manager Signature:\n............................................................................................"
         ws["A23"].font, ws["A23"].alignment = bold_font, Alignment(horizontal="center", vertical="center", wrap_text=True)
-        ws.merge_cells("C23:D23")
-        ws["C23"] = "توقيع المدير المباشر | Direct Manager Signature:\n............................................................"
-        ws["C23"].font, ws["C23"].alignment = bold_font, Alignment(horizontal="center", vertical="center", wrap_text=True)
         for col in ["A", "B", "C", "D"]:
             ws[f"{col}23"].border = border_all
+    
 
         ws.row_dimensions[25].height = 24
         ws.merge_cells("A25:D25")
