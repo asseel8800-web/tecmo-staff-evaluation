@@ -541,13 +541,72 @@ def main():
                     "التوصية | Recommendation": ev["recommendation"]
                 } for ev in evals_db])
 
-                master_output = io.BytesIO()
+                      master_output = io.BytesIO()
                 with pd.ExcelWriter(master_output, engine="openpyxl") as writer:
-                    df_summary.to_excel(writer, index=False, sheet_name="All_Evaluations")
+                    df_summary.to_excel(writer, index=False, sheet_name="All_Evaluations", startrow=3)
                     ws_m = writer.sheets["All_Evaluations"]
                     ws_m.views.sheetView[0].rightToLeft = True
-                    for col_cells in ws_m.columns:
-                        ws_m.column_dimensions[col_cells[0].column_letter].width = 26
+                    ws_m.sheet_properties.pageSetUpPr.fitToPage = True
+                    ws_m.page_setup.fitToWidth = 1
+                    ws_m.page_setup.orientation = ws_m.ORIENTATION_LANDSCAPE
+                    ws_m.page_setup.paperSize = ws_m.PAPERSIZE_A4
+
+                    navy_fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+                    sub_fill = PatternFill(start_color="E0E7FF", end_color="E0E7FF", fill_type="solid")
+                    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+                    gold_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+                    thin_side = Side(style="thin", color="94A3B8")
+                    border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+                    ws_m.row_dimensions[1].height = 62
+                    ws_m.merge_cells("A1:I1")
+                    ws_m["A1"] = "التقرير الشامل لتقييم الأداء الوظيفي | Master Performance Evaluation Report - Tecmo"
+                    ws_m["A1"].fill = navy_fill
+                    ws_m["A1"].font = Font(color="FFFFFF", bold=True, size=14)
+                    ws_m["A1"].alignment = Alignment(horizontal="center", vertical="center")
+                    for c_let in ["A", "B", "C", "D", "E", "F", "G", "H", "I"]:
+                        ws_m[f"{c_let}1"].border = border_all
+
+                    img_m = XLImage(build_official_ta_logo())
+                    img_m.width, img_m.height = 72, 72
+                    ws_m.add_image(img_m, "I1")
+
+                    ws_m.row_dimensions[2].height = 24
+                    ws_m.merge_cells("A2:I2")
+                    ws_m["A2"] = f"تاريخ إصدار التقرير | Report Date: {date.today()}   |   إجمالي الموظفين المقيّمين | Total Evaluated: {len(evals_db)}"
+                    ws_m["A2"].font = Font(color="1E2B8F", bold=True, size=10)
+                    ws_m["A2"].alignment = Alignment(horizontal="center", vertical="center")
+
+                    ws_m.row_dimensions[4].height = 34
+                    for cell in ws_m[4]:
+                        cell.fill = sub_fill
+                        cell.font = Font(color="1E2B8F", bold=True, size=11)
+                        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                        cell.border = border_all
+
+                    for r_idx in range(5, 5 + len(evals_db)):
+                        ws_m.row_dimensions[r_idx].height = 28
+                        for c_idx, cell in enumerate(ws_m[r_idx], start=1):
+                            cell.font = Font(color="0F172A", size=10, bold=(c_idx == 7))
+                            cell.border = border_all
+                            cell.alignment = Alignment(horizontal="right" if c_idx in [8, 9] else "center", vertical="center", wrap_text=True)
+                            if c_idx == 7:
+                                cell.fill = gold_fill
+                                cell.value = f"{cell.value} / 5"
+                            elif r_idx % 2 == 0:
+                                cell.fill = zebra_fill
+
+                    foot_r = 6 + len(evals_db)
+                    ws_m.row_dimensions[foot_r].height = 24
+                    ws_m.merge_cells(f"A{foot_r}:I{foot_r}")
+                    ws_m[f"A{foot_r}"] = "تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved"
+                    ws_m[f"A{foot_r}"].font = Font(color="64748B", size=9, bold=True)
+                    ws_m[f"A{foot_r}"].alignment = Alignment(horizontal="center", vertical="center")
+
+                    col_widths = {"A": 16, "B": 28, "C": 26, "D": 32, "E": 18, "F": 28, "G": 22, "H": 34, "I": 34}
+                    for c_let, w_val in col_widths.items():
+                        ws_m.column_dimensions[c_let].width = w_val
+         
 
                 col_top1, col_top2 = st.columns([3, 1])
                 with col_top1:
