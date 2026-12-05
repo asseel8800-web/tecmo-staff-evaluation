@@ -20,9 +20,9 @@ from openpyxl.drawing.image import Image as XLImage
 st.set_page_config(page_title="Tecmo | منظومة تقييم الأداء الوظيفي", page_icon="⚙️", layout="wide")
 
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
-MANAGERS_FILE = "tecmo_managers_final_v10.json"
-EVALS_FILE = "tecmo_evals_final_v10.json"
-EMPLOYEES_FILE = "tecmo_employees_final_v10.json"
+MANAGERS_FILE = "tecmo_managers_v11.json"
+EVALS_FILE = "tecmo_evals_v11.json"
+EMPLOYEES_FILE = "tecmo_employees_v11.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
@@ -37,9 +37,14 @@ def build_official_ta_logo():
     for i in range(24):
         a1, a2 = math.radians(i * 15 - 4.2), math.radians(i * 15 + 4.2)
         a3, a4 = math.radians((i + 0.5) * 15 - 3.5), math.radians((i + 0.5) * 15 + 3.5)
-        pts = [(c + 142 * math.cos(a1), c + 142 * math.sin(a1)), (c + 166 * math.cos(a1), c + 166 * math.sin(a1)),
-               (c + 166 * math.cos(a2), c + 166 * math.sin(a2)), (c + 142 * math.cos(a2), c + 142 * math.sin(a2)),
-               (c + 142 * math.cos(a3), c + 142 * math.sin(a3)), (c + 142 * math.cos(a4), c + 142 * math.sin(a4))]
+        pts = [
+            (c + 142 * math.cos(a1), c + 142 * math.sin(a1)),
+            (c + 166 * math.cos(a1), c + 166 * math.sin(a1)),
+            (c + 166 * math.cos(a2), c + 166 * math.sin(a2)),
+            (c + 142 * math.cos(a2), c + 142 * math.sin(a2)),
+            (c + 142 * math.cos(a3), c + 142 * math.sin(a3)),
+            (c + 142 * math.cos(a4), c + 142 * math.sin(a4)),
+        ]
         draw.polygon(pts, fill=navy)
     draw.ellipse([58, 58, 342, 342], fill=navy)
     draw.ellipse([88, 88, 312, 312], fill=white)
@@ -71,19 +76,14 @@ RAW_STAFF = {
     "5": [("700","MOHAMMAD YUNUS AHMED","Sales Representative")],
     "6": [("518","ABDULLAH NAYEF AHMED AL KHUDAIRI","Assistant Procurement & Logistic"),("534","JAWHAR MARSHAD SAEED AL DOSSARY","Assistant Procurement & Logistic"),("740","OSAMA KHALID SYEED","Sales Representative"),("745","MOHAMMED ABDULLAH SALEH ALEID","Mechanical Engineer"),("861","EMARY MOHAMED ATTA","Project Coordinator"),("882","ABDUL MAJIT MONDAL","Storekeeper"),("887","MOHAMED AHMED MOHAMED AL SAIDAN","Marketing Specialist"),("927","Mustafa Mohammad Alribh","Administrative Assistant"),("931","Jihad Abdullah AlSaleem","Mechanical Maintenance Technician"),("544","ABDULAZIZ MOHAMMED A ALENAZI","Specialist, Marketing"),("542","ZUBAYDI BEKHEET YAHYA YAHTI KABEE","Welding Technician"),("881","ALI BAKHAMSIN","Occupational safety and security specialist"),("897","Hassan Makrami","Occupational Safety and Security Specialist"),("902","HASAN TAHER AL KHAMEES","Welder"),("923","Mohammed Musa albou Khamsin","SAFETY OFFICER"),("924","Abdullah Mohammed Maqad AlHayal","Occupational Health and Safety Specialist")],
     "7": [("765","RAMEZ RAAFAT HANNA MIKAIL","Mechanical Engineer"),("864","HAMZA RAKAN GHZI AL BZOOR","Mechanical Engineer"),("872","Rolando DELACRUZ ESPIRITU","Project Supervisor"),("938","MUHAMMAD HAROON ali","Pipe and boiler insulation worker"),("939","ARUNKUMAR MOHAN","Pipe and boiler insulation worker"),("940","SELVA KUMAR SEKAR","Pipe and boiler insulation worker")],
-    "8": [], "9": [], "10": []
+    "8": [],
+    "9": [],
+    "10": []
 }
 
 RAW_STAFF["8"].extend([("49","ALAVI NISAMUDDEN","Technician Mechanical"),("54","ABU HANIF SIKDER","Technician Mechanical"),("61","MOHAMMED RAFIQ KHAN","Technician Mechanical"),("65","NOWSHERAWAN FAQIR GUL","Technician Mechanical"),("70","MARUF AHMED","Driver"),("71","REJI THOMAS","Technician Electrical"),("97","MOHAMMAD KHAIRUL ALAM SARKAR","Technician Electrical"),("101","MOHAMMAD MOFIJUL ALAM SHEIKH","Technician Mechanical"),("132","HILMAN HIDAYATULLAH BN SAEPUL","SUPERVISOR Mechanical"),("163","MD MONIR HOSSAIN AZAHAR","Technician Mechanical"),("165","RASEL MUNSHI JAHANGIR MUNSHI","Technician Mechanical"),("166","SARDAR MUHAMMAD HUMAYUN KABIR","Technician Mechanical"),("177","ABUL EASIN MOLLA","Welder"),("181","MAHIJU ACHAM VEETTIL","Welder"),("256","SAMEERALI PEECHAM VEETTIL","Technician Electrical"),("258","SHAH BAKHT RAWAN","Technician Mechanical"),("259","AL MAMUN SIKDER LINCON ABDUL MALEKH SIKDER","Technician - Mechanical"),("260","CHANOAR SOHRAB HOSSAIN","Welder"),("273","SANJU JOHN","Technician - Electrical"),("274","VASUDEVAN SREEJITH","Technician - Mechanical"),("281","KISHAN BISWAKARMA","Helper - Mechanical"),("323","NARESH KUMAR CHAUDHARY","Helper - Mechanical"),("349","MOHAMMAD SHARIF","Technician - Mechanical"),("399","DINTO PANANCHERY JOHNY","Technician - Electrical"),("401","ABDUL SADIK MALIGE","Technician - Mechanical"),("413","JUBY VARGHEESE","Technician - Mechanical"),("421","JOB KALISTU","Technician - Electrical"),("433","MANU KUMAR NAIKKATTUMANNIL MURALEEDI","Technician - Electrical"),("440","RAJU SK","Machinist"),("445","MAHESH KUMAR MURUKAN","Technician - Mechanical"),("449","SINU VARGHESE","Technician - Electrical")])
 
-RAW_STAFF["8"].extend([("451","HEMANTH JOSE","Welder"),("453","TINSU THOMAS","Technician - Electrical"),("462","BINDESHWAR MAHATO","Technician - Mechanical"),("463","RAJINDRA CHAMAR","Technician - Mechanical"),("473","ERNIE TAYAB PASTRANA","Technician - Mechanical"),("481","MANJIT KUMAR MAGHRAIT","Technician - Mechanical"),("482","BIRBAHADUR SUNAR","Technician - Mechanical"),("484","RAJESHWAR MANDAL","Formen - Mechanical"),("533","AMIRUL ISLAM","Welder"),("577","RANJIT KUMAR MANDAL","General Vehicle Driver"),("579","SUKUR SHEIKH","wolder"),("582","BISHNU BISWAKARMA","MECHANICAL ASSISTANT"),("583","SHIVNATH KUMAR MANDAL","TECHNICIAN MECHANICAL"),("585","MOHAMMES ZAHIRUL ALAM","MECHANICAL ASSISTANT"),("586","MD RAFIQ ISLAM","MECHANICAL ASSISTANT"),("601","MD HELALUDDIN SHEIKH","TECHNICIAN MECHANICAL"),("604","ABI WILSON","SAFETY OFFICER"),("605","SANDEEP SURENDRAN","SAFETY OFFICER"),("607","MD ANAMUL","SAFETY OFFICER"),("608","MD SHAKEL AHMED","Technician - Mechanical"),("612","SANJAY MANDAL","MECHANICAL ASSISTANT TECHBICIAN"),("616","MD NAHID HOSSEN","Electrical maintenance technician"),("627","HUSNI MUBAROK FIKRI","Electrical maintenance technician"),("628","ABDUL LATIF SAEFUL UYUN","Electrician assistant generating stations"),("629","ENTANG SALIM","Gas turbine mechanical assistant"),("630","DEDI NURYANA AAHSUPRIADI","Gas turbine mechanical assistant"),("632","KAMIL SARDAR","MECHANICAL ASSISTANT"),("644","CHITHU SUBHASH","MECHANICAL TECHNICIAN"),("645","SAYED AMIN AHMAD MASUM","SAFETY OFFICER"),("646","MD JAKIR HOSSAIN","MECHANICAL TECHNICIAN"),("650","PULOK SARKER","MECHANICAL TECHNICIAN"),("651","JAKIR HOSSAIN","MECHANICAL TECHNICIAN"),("654","FAZIL WAJID ALI","Workshop worker"),("657","CHHEDI SADA","Workshop worker"),("659","KRISHNA KUMAR MANDAL","Workshop worker"),("666","SAJIB SHEIKH","Workshop worker"),("667","AJU ADAM ALI","Workshop worker"),("668","ALMAS MOLLA","Workshop worker"),("669","AKRAM KHAN","SAFETY OFFICER")])
-
-RAW_STAFF["8"].extend([("670","MOHAMMED FAISAL KHAN","MECHANICAL HELPER"),("671","ABDUL WAHID ABDUL SATTAR","MECHANICAL HELPER"),("674","MD SOBZU AHMED","MECHANICAL TECHNICIAN"),("675","ASHRAFUL ALAM","MECHANICAL TECHNICIAN"),("677","FEROZ YEASIN MOLLAH","WELDER"),("678","RUDIAWAN FAUZIAH RONJI","MECHANICAL HELPER"),("679","SYARIP HIDAYATULOH SOLIHIN","MECHANICAL HELPER"),("681","DEDE MIFTAH AAH SUPRIADI","MECHANICAL HELPER"),("682","IMAM ROSIDIN YAYA","MECHANICAL HELPER"),("684","RENJITH RADHAKRISHNAN NAIR","Driver"),("686","MUHAMMEDALI THATTAYIL","MECHANICAL TECHNICIAN"),("688","BILLAL MOLLA","MECHANICAL TECHNICIAN"),("689","IMDADUL ISLAM REDOY","MECHANICAL TECHNICIAN"),("690","RAFIQUL ISLAM","MECHANICAL TECHNICIAN"),("691","IMRAN HOSSAIN","MECHANICAL TECHNICIAN"),("692","LINGTON SIKDER","MECHANICAL TECHNICIAN"),("697","MD NAIMUR RAHAMAN","MECHANICAL TECHNICIAN"),("704","CHANDRAJIT KUMAR MANDAL","MECHANICAL ASSISTANT"),("705","MAHESH KUMAR MANDAL","MECHANICAL ASSISTANT"),("708","GAYATRI BISTA","MECHANICAL ASSISTANT"),("709","AZHARUDDIN SALE MOHAMMED","MECHANICAL ASSISTANT"),("712","SOHEL PARVEZ","MECHANICAL TECHNICIAN"),("757","MAJID JAVED BAJWA","ELECTRCAL & INSTRUMENT TECHNICIAN"),("783","RENE SALVACION ELLOREN","Technician - Electrical"),("859","MUZAFAR KHAN","MECHANICAL TECHNICIAN"),("883","REDEWAN AHMED PURNA","Manufacturing Labour"),("898","ASHID ASHRAF SULIMAN","Electrical Machines Maintenance Technician"),("918","JOMAR SALENGA ROMERO","Work Shop Worker"),("928","MD Shoriful islam","Welder"),("155","THATTAYIL MUHAMMED RAFEEQUE","Mechanical Engineer"),("536","REMIGIO DEL MUNDO DASTAS","Electrical Engineer"),("648","LIJO JOHN","MECHANICAL ENGINEER"),("655","SREESANTH GOPINATHAN UNNITHAN","ELECTRICAL Engineer"),("698","MOSTAFA GAMAL KALHY MAHMOUD","Project Engineer"),("879","ABDELLAH GHANEM ABDELLAH","Mechanical Engineer"),("901","ABDULLAH RABEE AL QURIESHA","Electrical Engineer"),("911","TalaL Muneer Albaqami","Mechanical Engineer"),("917","Ghufun Mohsen Alsaiari","Electrical Engineer"),("919","MUHAMMAD FAHAD NASEEM","Q E, Field Monitoring Engineer"),("920","AHMED ALVI WARIS ALVI","Field engineer")])
-
-DEFAULT_EMPLOYEES = {k: [{"emp_id": x[0], "emp_name": x[1], "job_title": x[2]} for x in v] for k, v in RAW_STAFF.items()}
-
-
-    CRITERIA_LIST = [
+CRITERIA_LIST = [
     ("1. المعرفة والمهارات الوظيفية | Job Knowledge & Skills", "يُظهر المعرفة والمهارات الفنية المطلوبة لأداء دوره بفعالية | Demonstrates technical knowledge & skills."),
     ("2. جودة العمل | Quality of Work", "ينتج عملاً دقيقاً وشاملاً وعالي الجودة وفق المعايير | Produces accurate and high-quality work."),
     ("3. الإنتاجية والكفاءة | Productivity & Efficiency", "يُكمل المهام في الوقت المناسب ويلتزم بالمواعيد | Completes tasks on time and meets deadlines."),
@@ -244,7 +244,6 @@ def generate_individual_excel(ev):
         ws.column_dimensions["C"].width = 30
         ws.column_dimensions["D"].width = 32
     return output.getvalue()
-
 def main():
     managers_db = load_json(MANAGERS_FILE, DEFAULT_MANAGERS)
     employees_db = load_json(EMPLOYEES_FILE, DEFAULT_EMPLOYEES)
@@ -358,7 +357,7 @@ def main():
                     for idx, (title, desc) in enumerate(CRITERIA_LIST, start=1):
                         st.markdown(f"**{title}**")
                         st.caption(desc)
-                        s = st.radio(f"تقييم المدير المباشر | Manager Rating ({idx}):", [1, 2, 3, 4, 5], index=2, horizontal=True, key=f"score_{slot_id}_{idx}")
+                        s = st.radio(f"تقييم المدير المباشر | Manager Rating ({idx}):", options=[1, 2, 3, 4, 5], index=2, horizontal=True, key=f"score_{slot_id}_{idx}")
                         scores.append({"title": title, "mgr_score": s})
 
                     st.divider()
@@ -399,9 +398,12 @@ def main():
             st.subheader(f"موظفو القسم | Department Staff: {mgr_data.get('department')} ({len(emp_list)})")
             with st.container(border=True):
                 c_a1, c_a2, c_a3 = st.columns(3)
-                with c_a1: n_name = st.text_input("اسم الموظف | Employee Name:")
-                with c_a2: n_id = st.text_input("الرقم الوظيفي | Employee ID:")
-                with c_a3: n_job = st.text_input("المسمى الوظيفي | Job Title:")
+                with c_a1:
+                    n_name = st.text_input("اسم الموظف | Employee Name:")
+                with c_a2:
+                    n_id = st.text_input("الرقم الوظيفي | Employee ID:")
+                with c_a3:
+                    n_job = st.text_input("المسمى الوظيفي | Job Title:")
                 if st.button("إضافة موظف للقائمة | Add Employee", type="primary"):
                     if n_name.strip() and n_id.strip():
                         emp_list.append({"emp_id": n_id.strip(), "emp_name": n_name.strip(), "job_title": n_job.strip() or "Employee"})
@@ -472,56 +474,77 @@ def main():
         with tab1:
             updated_mgrs = dict()
             for sid in [str(i) for i in range(1, 11)]:
-                with st.expander(f"بوابة | Portal {sid}: {managers_db[sid].get('department') or 'Not Set'}"):
-                    c1, c2, c3 = st.columns(3)
-                    with c1: m_name = st.text_input("اسم المدير | Manager", value=managers_db[sid].get("manager_name", ""), key=f"hm_{sid}")
-                    with c2: m_dept = st.text_input("اسم القسم | Department", value=managers_db[sid].get("department", ""), key=f"hd_{sid}")
-                    with c3: m_pwd = st.text_input("كلمة المرور | Password", value=managers_db[sid].get("password", ""), key=f"hp_{sid}", type="password")
-                    updated_mgrs[sid] = {"slot_id": sid, "manager_name": m_name.strip(), "department": m_dept.strip(), "password": m_pwd.strip()}
-            if st.button("حفظ جميع الإعدادات | Save All Portals", type="primary"):
-                save_json(MANAGERS_FILE, updated_mgrs)
-                st.success("تم الحفظ بنجاح | Saved Successfully.")
+                with st.expander(f"إدارة البوابة {sid} | Portal {sid} Settings"):
+                    m_info = managers_db.get(sid, {})
+                    c_s1, c_s2 = st.columns(2)
+                    with c_s1:
+                        new_mname = st.text_input(f"اسم المدير | Manager Name ({sid}):", value=m_info.get("manager_name", ""), key=f"hr_mname_{sid}")
+                        new_mdept = st.text_input(f"اسم القسم | Department ({sid}):", value=m_info.get("department", ""), key=f"hr_mdept_{sid}")
+                    with c_s2:
+                        new_mpwd = st.text_input(f"كلمة المرور | Password ({sid}):", value=m_info.get("password", ""), key=f"hr_mpwd_{sid}", type="password")
+                    updated_mgrs[sid] = {"slot_id": sid, "manager_name": new_mname.strip(), "department": new_mdept.strip(), "password": new_mpwd.strip()}
+
+            if st.button("حفظ جميع تعديلات بوابات المديرين | Save All Portals Settings", type="primary"):
+                managers_db.update(updated_mgrs)
+                save_json(MANAGERS_FILE, managers_db)
+                sync_to_google_sheets({"action": "save_all_managers", "data": managers_db})
+                st.success("تم تحديث جميع بوابات المديرين بنجاح | All Portals Updated Successfully.")
+                st.rerun()
 
         with tab2:
-            target_slot = st.selectbox("اختر البوابة | Select Portal:", options=[str(i) for i in range(1, 11)], format_func=lambda x: managers_db[x].get("department") or f"Portal {x}")
-            col_a, col_b, col_c = st.columns(3)
-            with col_a: new_eid = st.text_input("الرقم الوظيفي | Employee ID")
-            with col_b: new_ename = st.text_input("اسم الموظف | Employee Name")
-            with col_c: new_job = st.text_input("المسمى الوظيفي | Job Title")
-            if st.button("إضافة الموظف | Add Employee", type="primary"):
-                if new_eid.strip() and new_ename.strip():
-                    employees_db.setdefault(target_slot, []).append({"emp_id": new_eid.strip(), "emp_name": new_ename.strip(), "job_title": new_job.strip() or "Employee"})
-                    save_json(EMPLOYEES_FILE, employees_db)
-                    st.success(f"تمت الإضافة | Added: {new_ename.strip()}")
+            st.subheader("إدارة قائمة موظفي الأقسام | Staff Management across Departments")
+            sel_slot_emp = st.selectbox("اختر القسم | Select Department:", options=[sid for sid in managers_db.keys()], format_func=lambda x: f"Slot {x}: {managers_db[x].get('department') or 'Unspecified'}")
+            curr_staff = employees_db.get(sel_slot_emp, [])
+            with st.container(border=True):
+                col_a, col_b, col_c = st.columns(3)
+                with col_a:
+                    add_name = st.text_input("اسم الموظف الجديد | New Employee Name:")
+                with col_b:
+                    add_id = st.text_input("الرقم الوظيفي | New Employee ID:")
+                with col_c:
+                    add_title = st.text_input("المسمى الوظيفي | Job Title:")
+                if st.button("إضافة الموظف | Add Employee to Department", type="primary"):
+                    if add_name.strip() and add_id.strip():
+                        curr_staff.append({"emp_id": add_id.strip(), "emp_name": add_name.strip(), "job_title": add_title.strip() or "Employee"})
+                        employees_db[sel_slot_emp] = curr_staff
+                        save_json(EMPLOYEES_FILE, employees_db)
+                        st.success("تمت إضافة الموظف بنجاح | Employee Added.")
+                        st.rerun()
+            for idx_e, emp_item in enumerate(curr_staff):
+                col_x, col_y = st.columns([5, 1])
+                with col_x:
+                    st.write(f"**{idx_e + 1}. {emp_item['emp_name']}** — ID: `{emp_item['emp_id']}` — {emp_item['job_title']}")
+                with col_y:
+                    if st.button("حذف | Delete", key=f"hr_del_emp_{sel_slot_emp}_{idx_e}"):
+                        curr_staff.pop(idx_e)
+                        employees_db[sel_slot_emp] = curr_staff
+                        save_json(EMPLOYEES_FILE, employees_db)
+                        st.rerun()
 
         with tab3:
+            st.subheader("سجلات التقييم المعتمدة لجميع الموظفين | All Approved Evaluations")
             if not evals_db:
-                st.info("لا توجد تقييمات مسجلة حتى الآن | No evaluations recorded yet.")
+                st.info("لا توجد تقييمات محفوظة حتى الآن | No evaluations recorded yet.")
             else:
-                df_evals = pd.DataFrame([{
-                    "Date | التاريخ": x["eval_date"],
-                    "Department | القسم": x["department"],
-                    "Employee | الموظف": x["emp_name"],
-                    "ID | الرقم": x["emp_id"],
-                    "Rating | التقييم": x["mgr_avg"],
-                    "Manager | المدير": x["manager_name"]
-                } for x in evals_db])
-                st.dataframe(df_evals, use_container_width=True)
-
-                zip_buffer = io.BytesIO()
-                with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                    for x in evals_db:
-                        zf.writestr(f"Tecmo_Evaluation_{x['emp_name']}_{x['emp_id']}.xlsx", generate_individual_excel(x))
-                st.download_button(
-                    label="📥 تحميل جميع الملفات دفعة واحدة | Download All Excel Files (ZIP)",
-                    data=zip_buffer.getvalue(),
-                    file_name="All_Tecmo_Evaluations.zip",
-                    mime="application/zip",
-                    use_container_width=True
-                )
+                for idx_ev, ev in enumerate(reversed(evals_db)):
+                    with st.container(border=True):
+                        col_1, col_2 = st.columns([3, 1])
+                        with col_1:
+                            st.markdown(f"**{ev['emp_name']}** ({ev['emp_id']}) — **{ev['job_title']}**")
+                            st.caption(f"Dept: {ev['department']} | Manager: {ev['manager_name']} | Date: {ev['eval_date']}")
+                            st.markdown(f"**التقييم النهائي المعتمد | Final Rating:** `{ev['mgr_avg']} / 5`")
+                        with col_2:
+                            st.download_button(
+                                label="📥 تحميل Excel | Download",
+                                data=generate_individual_excel(ev),
+                                file_name=f"Tecmo_Evaluation_{ev['emp_name']}_{ev['emp_id']}.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                key=f"hr_dl_{ev['eval_id']}_{idx_ev}",
+                                use_container_width=True
+                            )
 
     st.divider()
-    st.markdown("<div style='text-align: center; color: #475569; font-size: 13px; font-weight: 700;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • All Rights Reserved</div>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2025</div>", unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
