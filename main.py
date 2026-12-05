@@ -425,14 +425,14 @@ def main():
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
 
-        with tab_rec:
+         with tab_rec:
             my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
             if not my_evals:
                 st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن | No evaluations recorded yet.")
             else:
                 for ev in reversed(my_evals):
                     with st.container(border=True):
-                        rc1, rc2 = st.columns([3, 1])
+                        rc1, rc2, rc3 = st.columns([3, 1, 1])
                         with rc1:
                             st.markdown(f"**{ev['emp_name']}** ({ev['job_title']}) — ID: `{ev['emp_id']}`")
                             st.caption(f"Date: {ev['eval_date']} | **Approved Rating: {ev['mgr_avg']} / 5**")
@@ -445,6 +445,12 @@ def main():
                                 key=f"dl_m_{ev['eval_id']}",
                                 use_container_width=True
                             )
+                        with rc3:
+                            if st.button("🗑️ مسح | Delete", key=f"del_m_{ev['eval_id']}", use_container_width=True):
+                                evals_db = [x for x in evals_db if x.get("eval_id") != ev.get("eval_id")]
+                                save_json(EVALS_FILE, evals_db)
+                                st.rerun()
+
 
         with tab_set:
             st.subheader("إعدادات المدير والقسم | Manager & Department Settings")
