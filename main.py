@@ -64,7 +64,7 @@ DEFAULT_MANAGERS = {
     "6": {"slot_id": "6", "manager_name": "ABDULLA JASIM ABDULLA ALDosari", "department": "Project Department", "password": "TECMO6"},
     "7": {"slot_id": "7", "manager_name": "MOHAMMAD YOUSEF ARIEKAT", "department": "STATIC EQUIPMENTS", "password": "TECMO7"},
     "8": {"slot_id": "8", "manager_name": "", "department": "Manpower-Operation", "password": "TECMO8"},
-    "9": {"slot_id": "9", "manager_name": "", "department": "", "password": "TECMO9"},
+    "9": {"slot_id": "9", "manager_name": "Site Managers", "department": "Al Eid Site Evaluation", "password": "TECMO9"},
     "10": {"slot_id": "10", "manager_name": "", "department": "", "password": "TECMO10"}
 }
 
@@ -660,128 +660,120 @@ def main():
     st.divider()
     st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2026</div>", unsafe_allow_html=True)
 
+def render_aleid_portal(mgr_data):
+    AL_EID_STAFF = [
+        {"no": "936", "name": "NIKHIL MOHAN", "site": "BISHA PP", "joined": "14/01/26", "major": "Operation Engineer", "role": "Supervisor"},
+        {"no": "917", "name": "Ghufun Moshen Alsaiari", "site": "Sharurah", "joined": "09/10/25", "major": "Electrical Engineer", "role": "Project Engineer"},
+        {"no": "692", "name": "Lington Sikder", "site": "Sharurah", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "684", "name": "Renjith Nair", "site": "Sharurah", "joined": "20/10/22", "major": "Driver", "role": "Operator Assistant"},
+        {"no": "605", "name": "Sandeep Surendran", "site": "Sharurah", "joined": "21/04/22", "major": "Mechanical Technician", "role": "Safety Officer"},
+        {"no": "484", "name": "Rajeshwar Mandal", "site": "Sharurah", "joined": "02/03/12", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "259", "name": "Al Mamun Sikder", "site": "Sharurah", "joined": "22/12/07", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "655", "name": "Sresanth Gopinathan", "site": "East Airport Power Plant - Najran", "joined": "11/09/22", "major": "Electrical Technician", "role": "Site Supervisor"},
+        {"no": "688", "name": "Bilal Molla", "site": "East Airport Power Plant - Najran", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "674", "name": "MD Subzu Ahmed", "site": "East Airport Power Plant - Najran", "joined": "09/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "934", "name": "Renchi George", "site": "Sharurah", "joined": "01/01/26", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "889", "name": "Imdadul Islam Redoy", "site": "East Airport Power Plant - Najran", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "897", "name": "Hassan Abdullah Al Makrami", "site": "East Airport Power Plant - Najran", "joined": "14/04/25", "major": "Safety Officer", "role": "Safety Officer"},
+        {"no": "898", "name": "Ashid Ashraf", "site": "East Airport Power Plant - Najran", "joined": "11/04/25", "major": "Electrical Engineer", "role": "Operator"},
+        {"no": "686", "name": "Almas Molla", "site": "East Airport Power Plant - Najran", "joined": "11/09/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "901", "name": "Abdullah Rubayyi Al Qurayshah", "site": "East Airport Power Plant - Najran", "joined": "01/05/25", "major": "Electrical Engineer", "role": "Operator"},
+        {"no": "937", "name": "ASHISH A S", "site": "BISHA PP", "joined": "14/01/26", "major": "Operation Engineer", "role": "Operator"},
+        {"no": "616", "name": "MD NAHID HOSSEN", "site": "BISHA PP", "joined": "10/06/22", "major": "Electrical Technician", "role": "Operator"},
+        {"no": "583", "name": "SHIVNATH KUMAR MANDAL", "site": "BISHA PP", "joined": "17/01/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "924", "name": "ABDULLAH AL HAYAL", "site": "BISHA PP", "joined": "18/12/25", "major": "OHSE Specialist", "role": "Safety Officer"},
+        {"no": "632", "name": "KAMIL SARDER", "site": "BISHA PP", "joined": "01/08/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "601", "name": "MD HELAL UDDIN SHEIKH", "site": "BISHA PP", "joined": "19/02/22", "major": "Mechanical Technician", "role": "Driver"},
+        {"no": "645", "name": "Sayed Amin Ahmad Masum", "site": "East Airport Power Plant - Najran", "joined": "22/08/22", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "648", "name": "Lijo John", "site": "Sharurah", "joined": "28/08/22", "major": "Mechanical Engineer", "role": "Site Supervisor"},
+        {"no": "712", "name": "Sohel Parves", "site": "Jizan", "joined": "17/12/22", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "883", "name": "Redwan Ahmed Purna", "site": "Jizan", "joined": "31/10/24", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "577", "name": "Ranjith Kumar Mandal", "site": "Jizan", "joined": "05/12/21", "major": "Mechanical Technician", "role": "Driver / Operator Assistant"},
+        {"no": "690", "name": "Rafiqul Islam", "site": "Jizan", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "933", "name": "Muhammad Usman", "site": "Jizan", "joined": "07/01/26", "major": "Mechanical Technician", "role": "Site Supervisor"},
+        {"no": "604", "name": "Abi Wilson", "site": "Offsite Emploees", "joined": "10/04/22", "major": "Electrical Technician", "role": "Safety Officer"},
+        {"no": "607", "name": "Anamul Haque", "site": "Offsite Emploees", "joined": "19/04/22", "major": "Electrical Technician", "role": "Safety Officer"},
+        {"no": "165", "name": "Rasel Munshi", "site": "Offsite Emploees", "joined": "19/04/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "256", "name": "Sameer Ali", "site": "Offsite Emploees", "joined": "09/12/07", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "433", "name": "Manu Kumar", "site": "Offsite Emploees", "joined": "22/06/11", "major": "Electrical Technician", "role": "Site Supervisor"},
+        {"no": "650", "name": "Pulok Sarker", "site": "Offsite Emploees", "joined": "28/08/22", "major": "Mechanical Technician", "role": "Operator"},
+        {"no": "579", "name": "Shukur Sheikh", "site": "Offsite Emploees", "joined": "19/12/21", "major": "Mechanical Technician", "role": "Operator Assistant"},
+        {"no": "675", "name": "Ashraful Alam", "site": "Offsite Emploees", "joined": "09/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
+    ]
+
+    ALEID_FILE = "tecmo_aleid_evals.json"
+    aleid_db = load_json(ALEID_FILE, [])
+
+    c1, c2 = st.columns([4, 1])
+    with c1:
+        st.markdown(f"### 🏗️ بوابة تقييم المشاريع والمواقع | {mgr_data.get('department') or 'Al Eid Site Evaluation'}")
+    with c2:
+        if st.button("تسجيل الخروج | Logout", use_container_width=True):
+            st.session_state.update({"logged_in": False, "role": None, "slot_id": None})
+            st.rerun()
+
+    tab_eval, tab_rec = st.tabs(["📝 نموذج تقييم المواقع | Al Eid Evaluation", "📊 السجل وملف الإكسل | Records & Excel"])
+
+    with tab_eval:
+        mgr_input_name = st.text_input("✍️ اسم المدير المباشر المقيّم | Direct Manager Name (مطلوب):", placeholder="اكتب اسمك هنا قبل التقييم...")
+        evaluated_nos = {r["Employee No"] for r in aleid_db}
+        staff_opts = [f"{s['no']} - {s['name']} ({s['site']}) {'✅' if s['no'] in evaluated_nos else ''}" for s in AL_EID_STAFF]
+        sel_idx = st.selectbox("اختر الموظف | Select Employee:", range(len(AL_EID_STAFF)), format_func=lambda i: staff_opts[i])
+        emp = AL_EID_STAFF[sel_idx]
+
+        ci1, ci2, ci3, ci4 = st.columns(4)
+        ci1.text_input("Employee No", emp["no"], disabled=True)
+        ci2.text_input("Site Name", emp["site"], disabled=True)
+        ci3.text_input("Date of Joined", emp["joined"], disabled=True)
+        ci4.text_input("Major / Role", f"{emp['major']} | {emp['role']}", disabled=True)
+
+        st.divider()
+        st.markdown("#### 📊 معايير التقييم (نسب مئوية % + المجموع النهائي من 140)")
+        sc1, sc2, sc3, sc4 = st.columns(4)
+        obm = sc1.number_input("OBM (%)", min_value=0, max_value=100, value=90, step=1, key=f"ae_obm_{emp['no']}")
+        safety = sc2.number_input("Safety (%)", min_value=0, max_value=100, value=90, step=1, key=f"ae_saf_{emp['no']}")
+        disc = sc3.number_input("Discipline (%)", min_value=0, max_value=100, value=90, step=1, key=f"ae_dis_{emp['no']}")
+        comm = sc4.number_input("Communication (%)", min_value=0, max_value=100, value=90, step=1, key=f"ae_com_{emp['no']}")
+
+        auto_140 = round(((obm + safety + disc + comm) / 400.0) * 140, 1)
+        overall_140 = st.number_input(
+            "🎯 Overall Score / 140 (يُحسب تلقائياً ويمكنك تعديله يدوياً | Auto & Manual):",
+            min_value=0.0, max_value=140.0, value=float(auto_140), step=0.5, key=f"ae_ov_{emp['no']}_{obm}_{safety}_{disc}_{comm}"
+        )
+
+        if st.button("✅ اعتماد وحفظ تقييم الموظف | Submit & Save Evaluation", type="primary", use_container_width=True):
+            if not mgr_input_name.strip():
+                st.warning("⚠️ يرجى كتابة اسم المدير المباشر أولاً قبل حفظ التقييم.")
+            else:
+                aleid_db = [r for r in aleid_db if r["Employee No"] != emp["no"]]
+                aleid_db.append({
+                    "Employee No": emp["no"],
+                    "Employee Name": emp["name"],
+                    "Site Name": emp["site"],
+                    "Date of Joined": emp["joined"],
+                    "Major": emp["major"],
+                    "Role": emp["role"],
+                    "OBM": f"{obm}%",
+                    "Safety": f"{safety}%",
+                    "Discipline": f"{disc}%",
+                    "Communication": f"{comm}%",
+                    "Overall Score/140": overall_140,
+                    "Evaluated By": mgr_input_name.strip(),
+                    "Eval Date": str(date.today())
+                })
+                save_json(ALEID_FILE, aleid_db)
+                st.success(f"تم اعتماد وحفظ تقييم {emp['name']} بواسطة المدير {mgr_input_name.strip()} بنجاح!")
+                st.rerun()
+
+    with tab_rec:
+        if not aleid_db:
+            st.info("لا توجد تقييمات مسجلة في مشروع Al Eid حتى الآن.")
+        else:
+            df_ae = pd.DataFrame(aleid_db)
+            st.dataframe(df_ae, use_container_width=True)
+
+            ae_buf = io.BytesIO()
+            with pd.ExcelWriter(ae_buf, engine="openpyxl") as writer:
+                df_ae.to_excel(writer, index=False, sheet_name="Al Eid", startrow=1)
 if __name__ == "__main__":
     main()
-# ==============================================================================
-# بوابة تقييم المشاريع والمواقع الميدانية (Al Eid Site Evaluation Portal)
-# ==============================================================================
-import io
-import pandas as pd
-
-AL_EID_STAFF = [
-    {"no": "936", "name": "NIKHIL MOHAN", "site": "BISHA PP", "joined": "14/01/26", "major": "Operation Engineer", "role": "Supervisor"},
-    {"no": "917", "name": "Ghufun Moshen Alsaiari", "site": "Sharurah", "joined": "09/10/25", "major": "Electrical Engineer", "role": "Project Engineer"},
-    {"no": "692", "name": "Lington Sikder", "site": "Sharurah", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "684", "name": "Renjith Nair", "site": "Sharurah", "joined": "20/10/22", "major": "Driver", "role": "Operator Assistant"},
-    {"no": "605", "name": "Sandeep Surendran", "site": "Sharurah", "joined": "21/04/22", "major": "Mechanical Technician", "role": "Safety Officer"},
-    {"no": "484", "name": "Rajeshwar Mandal", "site": "Sharurah", "joined": "02/03/12", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "259", "name": "Al Mamun Sikder", "site": "Sharurah", "joined": "22/12/07", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "655", "name": "Sresanth Gopinathan", "site": "East Airport Power Plant - Najran", "joined": "11/09/22", "major": "Electrical Technician", "role": "Site Supervisor"},
-    {"no": "688", "name": "Bilal Molla", "site": "East Airport Power Plant - Najran", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "674", "name": "MD Subzu Ahmed", "site": "East Airport Power Plant - Najran", "joined": "09/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "934", "name": "Renchi George", "site": "Sharurah", "joined": "01/01/26", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "889", "name": "Imdadul Islam Redoy", "site": "East Airport Power Plant - Najran", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "897", "name": "Hassan Abdullah Al Makrami", "site": "East Airport Power Plant - Najran", "joined": "14/04/25", "major": "Safety Officer", "role": "Safety Officer"},
-    {"no": "898", "name": "Ashid Ashraf", "site": "East Airport Power Plant - Najran", "joined": "11/04/25", "major": "Electrical Engineer", "role": "Operator"},
-    {"no": "686", "name": "Almas Molla", "site": "East Airport Power Plant - Najran", "joined": "11/09/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "901", "name": "Abdullah Rubayyi Al Qurayshah", "site": "East Airport Power Plant - Najran", "joined": "01/05/25", "major": "Electrical Engineer", "role": "Operator"},
-    {"no": "937", "name": "ASHISH A S", "site": "BISHA PP", "joined": "14/01/26", "major": "Operation Engineer", "role": "Operator"},
-    {"no": "616", "name": "MD NAHID HOSSEN", "site": "BISHA PP", "joined": "10/06/22", "major": "Electrical Technician", "role": "Operator"},
-    {"no": "583", "name": "SHIVNATH KUMAR MANDAL", "site": "BISHA PP", "joined": "17/01/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "924", "name": "ABDULLAH AL HAYAL", "site": "BISHA PP", "joined": "18/12/25", "major": "OHSE Specialist", "role": "Safety Officer"},
-    {"no": "632", "name": "KAMIL SARDER", "site": "BISHA PP", "joined": "01/08/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "601", "name": "MD HELAL UDDIN SHEIKH", "site": "BISHA PP", "joined": "19/02/22", "major": "Mechanical Technician", "role": "Driver"},
-    {"no": "645", "name": "Sayed Amin Ahmad Masum", "site": "East Airport Power Plant - Najran", "joined": "22/08/22", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "648", "name": "Lijo John", "site": "Sharurah", "joined": "28/08/22", "major": "Mechanical Engineer", "role": "Site Supervisor"},
-    {"no": "712", "name": "Sohel Parves", "site": "Jizan", "joined": "17/12/22", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "883", "name": "Redwan Ahmed Purna", "site": "Jizan", "joined": "31/10/24", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "577", "name": "Ranjith Kumar Mandal", "site": "Jizan", "joined": "05/12/21", "major": "Mechanical Technician", "role": "Driver / Operator Assistant"},
-    {"no": "690", "name": "Rafiqul Islam", "site": "Jizan", "joined": "22/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "933", "name": "Muhammad Usman", "site": "Jizan", "joined": "07/01/26", "major": "Mechanical Technician", "role": "Site Supervisor"},
-    {"no": "604", "name": "Abi Wilson", "site": "Offsite Emploees", "joined": "10/04/22", "major": "Electrical Technician", "role": "Safety Officer"},
-    {"no": "607", "name": "Anamul Haque", "site": "Offsite Emploees", "joined": "19/04/22", "major": "Electrical Technician", "role": "Safety Officer"},
-    {"no": "165", "name": "Rasel Munshi", "site": "Offsite Emploees", "joined": "19/04/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "256", "name": "Sameer Ali", "site": "Offsite Emploees", "joined": "09/12/07", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "433", "name": "Manu Kumar", "site": "Offsite Emploees", "joined": "22/06/11", "major": "Electrical Technician", "role": "Site Supervisor"},
-    {"no": "650", "name": "Pulok Sarker", "site": "Offsite Emploees", "joined": "28/08/22", "major": "Mechanical Technician", "role": "Operator"},
-    {"no": "579", "name": "Shukur Sheikh", "site": "Offsite Emploees", "joined": "19/12/21", "major": "Mechanical Technician", "role": "Operator Assistant"},
-    {"no": "675", "name": "Ashraful Alam", "site": "Offsite Emploees", "joined": "09/10/22", "major": "Mechanical Technician", "role": "Operator Assistant"},
-]
-
-if "aleid_records" not in st.session_state:
-    st.session_state.aleid_records = []
-
-with st.sidebar:
-    st.markdown("---")
-    with st.expander("🏗️ بوابة المشاريع والمواقع | Al Eid Portal"):
-        aleid_pass = st.text_input("رمز دخول Al Eid | Password", type="password", key="aleid_pwd_input")
-        if st.button("دخول البوابة | Open Al Eid", use_container_width=True):
-            if aleid_pass == "ALEID2026":
-                st.session_state.aleid_logged_in = True
-            else:
-                st.error("الرمز غير صحيح | Invalid Code")
-
-if st.session_state.get("aleid_logged_in", False):
-    st.markdown("---")
-    st.subheader("🏗️ منظومة تقييم المشاريع والمواقع الميدانية | Al Eid Site Evaluation")
-    c_top1, c_top2 = st.columns([3, 1])
-    with c_top1:
-        mgr_name = st.text_input("✍️ اسم المدير المباشر المقيّم | Direct Manager Name (مطلوب):", placeholder="اكتب اسمك هنا...")
-    with c_top2:
-        st.write("")
-        if st.button("خروج من Al Eid | Exit", use_container_width=True):
-            st.session_state.aleid_logged_in = False
-            st.rerun()
-
-    evaluated_nos = {r["Employee No"] for r in st.session_state.aleid_records}
-    staff_options = [f"{s['no']} - {s['name']} ({s['site']}) {'✅' if s['no'] in evaluated_nos else ''}" for s in AL_EID_STAFF]
-    selected_idx = st.selectbox("اختر الموظف | Select Employee:", range(len(AL_EID_STAFF)), format_func=lambda i: staff_options[i])
-    emp = AL_EID_STAFF[selected_idx]
-
-    col_i1, col_i2, col_i3, col_i4 = st.columns(4)
-    col_i1.text_input("Employee No", emp["no"], disabled=True)
-    col_i2.text_input("Site Name", emp["site"], disabled=True)
-    col_i3.text_input("Date of Joined", emp["joined"], disabled=True)
-    col_i4.text_input("Major / Role", f"{emp['major']} | {emp['role']}", disabled=True)
-
-    st.markdown("#### 📊 معايير التقييم (نسب مئوية % + المجموع النهائي من 140)")
-    c1, c2, c3, c4 = st.columns(4)
-    obm = c1.number_input("OBM (%)", min_value=0, max_value=100, value=90, step=1, key=f"obm_{emp['no']}")
-    safety = c2.number_input("Safety (%)", min_value=0, max_value=100, value=90, step=1, key=f"saf_{emp['no']}")
-    disc = c3.number_input("Discipline (%)", min_value=0, max_value=100, value=90, step=1, key=f"dis_{emp['no']}")
-    comm = c4.number_input("Communication (%)", min_value=0, max_value=100, value=90, step=1, key=f"com_{emp['no']}")
-
-    auto_140 = round(((obm + safety + disc + comm) / 400.0) * 140, 1)
-    overall_140 = st.number_input(
-        "🎯 Overall Score / 140 (يُحسب تلقائياً ويمكنك تعديله يدوياً | Auto & Manual):",
-        min_value=0.0, max_value=140.0, value=float(auto_140), step=0.5, key=f"ov_{emp['no']}_{obm}_{safety}_{disc}_{comm}"
-    )
-
-    if st.button("✅ اعتماد وحفظ تقييم الموظف | Save Al Eid Evaluation", type="primary", use_container_width=True):
-        if not mgr_name.strip():
-            st.warning("⚠️ يرجى كتابة اسم المدير المباشر أولاً قبل حفظ التقييم.")
-        else:
-            st.session_state.aleid_records = [r for r in st.session_state.aleid_records if r["Employee No"] != emp["no"]]
-            st.session_state.aleid_records.append({
-                "Employee No": emp["no"],
-                "Employee Name": emp["name"],
-                "Site Name": emp["site"],
-                "Date of Joined": emp["joined"],
-                "Major": emp["major"],
-                "Role": emp["role"],
-                "OBM": f"{obm}%",
-                "Safety": f"{safety}%",
-                "Discipline": f"{disc}%",
-                "Communication": f"{comm}%",
-                "Overall Score/140": overall_140,
-                "Evaluated By": mgr_name.strip()
-            })
-            st.success(f"تم اعتماد تقييم {emp['name']} بواسطة المدير {mgr_name} بنجاح!")
-            st.rerun()
-
-    if st.session_state.aleid_records:
-        st.markdown("#### 📋 سجل تقييمات Al Eid المعتمدة")
-        df_aleid = pd.DataFrame(st.session_state.aleid_records)
-        st.dataframe(df_aleid, use_container_width=True)
-
-        buf = io.BytesIO()
