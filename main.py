@@ -764,8 +764,11 @@ def render_aleid_portal(mgr_data):
                     "Eval Date": str(date.today())
                 })
                 save_json(ALEID_FILE, aleid_db)
-                st.success(f"تم اعتماد وحفظ تقييم {emp['name']} بواسطة المدير {mgr_input_name.strip()} بنجاح!")
+                st.session_state["aleid_last_msg"] = f"✅ تم اعتماد وحفظ تقييم {emp['name']} بواسطة المدير {mgr_input_name.strip()} بنجاح! (الدرجة: {overall_140} / 140)"
                 st.rerun()
+
+        if st.session_state.get("aleid_last_msg"):
+            st.success(st.session_state.pop("aleid_last_msg"))
 
     with tab_rec:
         if not aleid_db:
@@ -844,14 +847,35 @@ def render_aleid_portal(mgr_data):
                 )
 
             st.divider()
-            st.download_button(
-                label="📊 تحميل التقرير الشامل لجميع المدراء الثلاثة معاً | Master Al Eid Excel (.xlsx)",
-                data=build_aleid_excel(df_ae, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
-                file_name=f"Al_Eid_All_Managers_{date.today()}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                type="primary",
-                use_container_width=True
-            )
+            c_all1, c_all2 = st.columns([3, 1])
+            with c_all1:
+                st.download_button(
+                    label="📊 تحميل التقرير الشامل لجميع المدراء الثلاثة معاً | Master Al Eid Excel (.xlsx)",
+                    data=build_aleid_excel(df_ae, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
+                    file_name=f"Al_Eid_All_Managers_{date.today()}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    type="primary",
+                    use_container_width=True
+                )
+            with c_all2:
+                if st.button("🗑️ مسح الكل | Clear All", use_container_width=True):
+                    save_json(ALEID_FILE, [])
+                    st.rerun()
+
+            st.divider()
+            st.markdown("#### 🗑️ إدارة وحذف التقييمات الفردية | Manage & Delete Records")
+            for idx_r in range(len(aleid_db) - 1, -1, -1):
+                rec = aleid_db[idx_r]
+                with st.container(border=True):
+                    rc1, rc2 = st.columns([4, 1])
+                    with rc1:
+                        st.markdown(f"**{rec['Employee Name']}** (`{rec['Employee No']}`) — **{rec['Site Name']}**")
+                        st.caption(f"المقيّم: **{rec['Evaluated By']}** | الدرجة: **{rec['Overall Score/140']} / 140** | التاريخ: {rec['Eval Date']}")
+                    with rc2:
+                        if st.button("🗑️ حذف | Delete", key=f"del_ae_{idx_r}", use_container_width=True):
+                            aleid_db.pop(idx_r)
+                            save_json(ALEID_FILE, aleid_db)
+                            st.rerun()
 
 if __name__ == "__main__":
     main()
