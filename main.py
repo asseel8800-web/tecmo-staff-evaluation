@@ -767,15 +767,51 @@ def render_aleid_portal(mgr_data):
                 st.success(f"تم اعتماد وحفظ تقييم {emp['name']} بواسطة المدير {mgr_input_name.strip()} بنجاح!")
                 st.rerun()
 
-    with tab_rec:
+      with tab_rec:
         if not aleid_db:
             st.info("لا توجد تقييمات مسجلة في مشروع Al Eid حتى الآن.")
         else:
             df_ae = pd.DataFrame(aleid_db)
             st.dataframe(df_ae, use_container_width=True)
 
-            ae_buf = io.BytesIO()
-            with pd.ExcelWriter(ae_buf, engine="openpyxl") as writer:
-                df_ae.to_excel(writer, index=False, sheet_name="Al Eid", startrow=1)
+            def build_aleid_excel(dataframe, title_text):
+                buf = io.BytesIO()
+                with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+                    dataframe.to_excel(writer, index=False, sheet_name="Al Eid", startrow=1)
+                    ws = writer.sheets["Al Eid"]
+                    ws.merge_cells("A1:M1")
+                    ws["A1"] = title_text
+                    ws["A1"].fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+                    ws["A1"].font = Font(color="FFFFFF", bold=True, size=13)
+                    ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+                    for cell in ws[2]:
+                        cell.fill = PatternFill(start_color="FACC15", end_color="FACC15", fill_type="solid")
+                        cell.font = Font(color="000000", bold=True, size=11)
+                return buf.getvalue()
+
+            st.markdown("#### 📥 تحميل ملفات الإكسل حسب المدير | Download Excel per Manager")
+            unique_managers = sorted(list(set(r["Evaluated By"] for r in aleid_db)))
+            for m_idx, m_name in enumerate(unique_managers):
+                df_mgr = df_ae[df_ae["Evaluated By"] == m_name]
+                st.download_button(
+                    label=f"📄 تحميل تقييمات المدير: {m_name} ({len(df_mgr)} موظفين) | Excel",
+                    data=build_aleid_excel(df_mgr, f"Al Eid Evaluation - Manager: {m_name}"),
+                    file_name=f"Al_Eid_{m_name}_{date.today()}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"dl_ae_mgr_{m_idx}",
+                    use_container_width=True
+                )
+
+            st.divider()
+            st.download_button(
+                label="📊 تحميل التقرير الشامل لجميع المدراء الثلاثة معاً | Master Al Eid Excel (.xlsx)",
+                data=build_aleid_excel(df_ae, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
+                file_name=f"Al_Eid_All_Managers_{date.today()}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                type="primary",
+                use_container_width=True
+            )
+
 if __name__ == "__main__":
     main()
+
