@@ -316,6 +316,8 @@ def main():
         slot_id = st.session_state["slot_id"]
         mgr_data = managers_db[slot_id]
         emp_list = employees_db.get(slot_id, [])
+        if str(slot_id) == "9":
+            return render_aleid_portal(mgr_data)
 
         c1, c2 = st.columns([4, 1])
         with c1:
