@@ -77,7 +77,22 @@ RAW_STAFF = {
     "6": [("518","ABDULLAH NAYEF AHMED AL KHUDAIRI","Assistant Procurement & Logistic"),("534","JAWHAR MARSHAD SAEED AL DOSSARY","Assistant Procurement & Logistic"),("740","OSAMA KHALID SYEED","Sales Representative"),("745","MOHAMMED ABDULLAH SALEH ALEID","Mechanical Engineer"),("861","EMARY MOHAMED ATTA","Project Coordinator"),("882","ABDUL MAJIT MONDAL","Storekeeper"),("887","MOHAMED AHMED MOHAMED AL SAIDAN","Marketing Specialist"),("927","Mustafa Mohammad Alribh","Administrative Assistant"),("931","Jihad Abdullah AlSaleem","Mechanical Maintenance Technician"),("544","ABDULAZIZ MOHAMMED A ALENAZI","Specialist, Marketing"),("542","ZUBAYDI BEKHEET YAHYA YAHTI KABEE","Welding Technician"),("881","ALI BAKHAMSIN","Occupational safety and security specialist"),("897","Hassan Makrami","Occupational Safety and Security Specialist"),("902","HASAN TAHER AL KHAMEES","Welder"),("923","Mohammed Musa albou Khamsin","SAFETY OFFICER"),("924","Abdullah Mohammed Maqad AlHayal","Occupational Health and Safety Specialist")],
     "7": [("765","RAMEZ RAAFAT HANNA MIKAIL","Mechanical Engineer"),("864","HAMZA RAKAN GHZI AL BZOOR","Mechanical Engineer"),("872","Rolando DELACRUZ ESPIRITU","Project Supervisor"),("938","MUHAMMAD HAROON ali","Pipe and boiler insulation worker"),("939","ARUNKUMAR MOHAN","Pipe and boiler insulation worker"),("940","SELVA KUMAR SEKAR","Pipe and boiler insulation worker")],
     "8": [],
-    "9": [],
+    "9": [("936","NIKHIL MOHAN","Supervisor - BISHA PP"),("917","Ghufun Moshen Alsaiari","Project Engineer - Sharurah"),("692","Lington Sikder","Operator Assistant - Sharurah"),
+        ("684","Renjith Nair","Operator Assistant - Sharurah"),("605","Sandeep Surendran","Safety Officer - Sharurah"),("484","Rajeshwar Mandal","Operator - Sharurah"),
+        ("259","Al Mamun Sikder","Operator - Sharurah"),("655","Sresanth Gopinathan","Site Supervisor - Najran"),("688","Bilal Molla","Operator Assistant - Najran"),
+        ("674","MD Subzu Ahmed","Operator Assistant - Najran"),("934","Renchi George","Operator - Sharurah"),("889","Imdadul Islam Redoy","Operator Assistant - Najran"),
+        ("897","Hassan Abdullah Al Makrami","Safety Officer - Najran"),("898","Ashid Ashraf","Operator - Najran"),("686","Almas Molla","Operator Assistant - Najran"),
+        ("901","Abdullah Rubayyi Al Qurayshah","Operator - Najran"),("937","ASHISH A S","Operator - BISHA PP"),("616","MD NAHID HOSSEN","Operator - BISHA PP"),
+        ("583","SHIVNATH KUMAR MANDAL","Operator Assistant - BISHA PP"),("924","ABDULLAH AL HAYAL","Safety Officer - BISHA PP"),("632","KAMIL SARDER","Operator Assistant - BISHA PP"),
+        ("601","MD HELAL UDDIN SHEIKH","Driver - BISHA PP"),("645","Sayed Amin Ahmad Masum","Operator - Najran"),("648","Lijo John","Site Supervisor - Sharurah"),
+        ("712","Sohel Parves","Operator - Jizan"),("883","Redwan Ahmed Purna","Operator - Jizan"),("577","Ranjith Kumar Mandal","Driver / Operator Assistant - Jizan"),
+        ("690","Rafiqul Islam","Operator Assistant - Jizan"),("933","Muhammad Usman","Site Supervisor - Jizan"),("604","Abi Wilson","Safety Officer - Offsite"),
+        ("607","Anamul Haque","Safety Officer - Offsite"),("165","Rasel Munshi","Operator Assistant - Offsite"),("256","Sameer Ali","Operator - Offsite"),
+        ("433","Manu Kumar","Site Supervisor - Offsite"),("650","Pulok Sarker","Operator - Offsite"),("579","Shukur Sheikh","Operator Assistant - Offsite"),
+        ("675","Ashraful Alam","Operator Assistant - Offsite")
+    ],
+      
+
     "10": []
 }
 
