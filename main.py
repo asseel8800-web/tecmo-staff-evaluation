@@ -476,11 +476,13 @@ def main():
                 st.session_state.update({"logged_in": False, "role": None, "slot_id": None})
                 st.rerun()
 
-        tab1, tab2, tab3 = st.tabs([
-            "⚙️ البوابات الـ 10 | 10 Portals",
-            "👥 إدارة الموظفين | Staff Management",
-            "📊 سجلات التقييم | Evaluation Records"
-        ])
+     tab1, tab2, tab3, tab4 = st.tabs([
+         "⚙️ البوابات الـ 10 | 10 Portals",
+         "👥 إدارة الموظفين | Staff Management",
+         "📊 سجلات التقييم | Evaluation Records",
+         "🏗️ تقارير مواقع Al Eid | Al Eid Reports"
+     ])
+
 
         with tab1:
             updated_mgrs = dict()
@@ -658,6 +660,89 @@ def main():
                                 evals_db.pop(idx_ev)
                                 save_json(EVALS_FILE, evals_db)
                                 st.rerun()
+        with tab4:
+            st.subheader("🏗️ سجلات وتقارير تقييم المشاريع والمواقع | Al Eid Site Evaluations")
+            aleid_hr_db = load_json("tecmo_aleid_evals.json", [])
+            if not aleid_hr_db:
+                st.info("لا توجد تقييمات مسجلة في بوابة Al Eid حتى الآن | No Al Eid evaluations recorded yet.")
+            else:
+                df_ae_hr = pd.DataFrame(aleid_hr_db)
+                st.dataframe(df_ae_hr, use_container_width=True)
+
+                def build_hr_aleid_excel(dataframe, title_text):
+                    buf = io.BytesIO()
+                    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+                        dataframe.to_excel(writer, index=False, sheet_name="Al Eid", startrow=2)
+                        ws = writer.sheets["Al Eid"]
+                        ws.sheet_properties.pageSetUpPr.fitToPage = True
+                        ws.page_setup.fitToWidth = 1
+                        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+                        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+
+                        navy_fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+                        yellow_fill = PatternFill(start_color="FACC15", end_color="FACC15", fill_type="solid")
+                        zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+                        gold_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+                        thin_side = Side(style="thin", color="94A3B8")
+                        border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+                        ws.row_dimensions[1].height = 60
+                        ws.merge_cells("A1:M1")
+                        ws["A1"] = title_text
+                        ws["A1"].fill = navy_fill
+                        ws["A1"].font = Font(color="FFFFFF", bold=True, size=14)
+                        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+                        for col_idx in range(1, 14):
+                            ws.cell(row=1, column=col_idx).border = border_all
+
+                        img_ae = XLImage(build_official_ta_logo())
+                        img_ae.width, img_ae.height = 70, 70
+                        ws.add_image(img_ae, "A1")
+
+                        ws.row_dimensions[3].height = 32
+                        for cell in ws[3]:
+                            cell.fill = yellow_fill
+                            cell.font = Font(color="000000", bold=True, size=11)
+                            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                            cell.border = border_all
+
+                        for r_idx in range(4, 4 + len(dataframe)):
+                            ws.row_dimensions[r_idx].height = 26
+                            for c_idx, cell in enumerate(ws[r_idx], start=1):
+                                cell.font = Font(color="0F172A", size=10, bold=(c_idx in [1, 2, 11]))
+                                cell.border = border_all
+                                cell.alignment = Alignment(horizontal="left" if c_idx in [2, 3, 5, 6] else "center", vertical="center")
+                                if c_idx == 11:
+                                    cell.fill = gold_fill
+                                elif r_idx % 2 == 0:
+                                    cell.fill = zebra_fill
+
+                        col_widths = {"A": 15, "B": 30, "C": 32, "D": 16, "E": 28, "F": 25, "G": 12, "H": 12, "I": 14, "J": 16, "K": 18, "L": 22, "M": 15}
+                        for col_let, w_val in col_widths.items():
+                            ws.column_dimensions[col_let].width = w_val
+                    return buf.getvalue()
+
+                st.markdown("#### 📥 تحميل ملفات الإكسل حسب المدير | Download Excel per Manager")
+                for m_idx, m_name in enumerate(sorted(list(set(r["Evaluated By"] for r in aleid_hr_db)))):
+                    df_m = df_ae_hr[df_ae_hr["Evaluated By"] == m_name]
+                    st.download_button(
+                        label=f"📄 تحميل تقييمات المدير: {m_name} ({len(df_m)} موظفين) | Excel",
+                        data=build_hr_aleid_excel(df_m, f"Al Eid Evaluation - Manager: {m_name}"),
+                        file_name=f"Al_Eid_{m_name}_{date.today()}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key=f"hr_dl_ae_{m_idx}",
+                        use_container_width=True
+                    )
+
+                st.divider()
+                st.download_button(
+                    label="📊 تحميل التقرير الشامل لمواقع Al Eid | Master Al Eid Excel (.xlsx)",
+                    data=build_hr_aleid_excel(df_ae_hr, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
+                    file_name=f"Al_Eid_Master_Report_{date.today()}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    type="primary",
+                    use_container_width=True
+                )
 
     st.divider()
     st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2026</div>", unsafe_allow_html=True)
