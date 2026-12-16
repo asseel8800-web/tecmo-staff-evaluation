@@ -476,7 +476,7 @@ def main():
                 st.session_state.update({"logged_in": False, "role": None, "slot_id": None})
                 st.rerun()
 
-          tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3, tab4 = st.tabs([
             "⚙️ البوابات الـ 10 | 10 Portals",
             "👥 إدارة الموظفين | Staff Management",
             "📊 سجلات التقييم | Evaluation Records",
