@@ -718,7 +718,7 @@ def render_aleid_portal(mgr_data):
 
     with tab_eval:
         mgr_input_name = st.text_input("✍️ اسم المدير المباشر المقيّم | Direct Manager Name (مطلوب):", placeholder="اكتب اسمك هنا قبل التقييم...")
-        evaluated_nos = {r["Employee No"] for r in aleid_db}
+        evaluated_nos = {r["Employee No"] for r in aleid_db if r["Evaluated By"].strip().lower() == mgr_input_name.strip().lower()}
         staff_opts = [f"{s['no']} - {s['name']} ({s['site']}) {'✅' if s['no'] in evaluated_nos else ''}" for s in AL_EID_STAFF]
         sel_idx = st.selectbox("اختر الموظف | Select Employee:", range(len(AL_EID_STAFF)), format_func=lambda i: staff_opts[i])
         emp = AL_EID_STAFF[sel_idx]
@@ -747,7 +747,7 @@ def render_aleid_portal(mgr_data):
             if not mgr_input_name.strip():
                 st.warning("⚠️ يرجى كتابة اسم المدير المباشر أولاً قبل حفظ التقييم.")
             else:
-                aleid_db = [r for r in aleid_db if r["Employee No"] != emp["no"]]
+                aleid_db = [r for r in aleid_db if not (r["Employee No"] == emp["no"] and r["Evaluated By"].strip().lower() == mgr_input_name.strip().lower())]
                 aleid_db.append({
                     "Employee No": emp["no"],
                     "Employee Name": emp["name"],
@@ -777,16 +777,57 @@ def render_aleid_portal(mgr_data):
             def build_aleid_excel(dataframe, title_text):
                 buf = io.BytesIO()
                 with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-                    dataframe.to_excel(writer, index=False, sheet_name="Al Eid", startrow=1)
+                    dataframe.to_excel(writer, index=False, sheet_name="Al Eid", startrow=2)
                     ws = writer.sheets["Al Eid"]
+                    ws.sheet_properties.pageSetUpPr.fitToPage = True
+                    ws.page_setup.fitToWidth = 1
+                    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+                    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+
+                    navy_fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
+                    yellow_fill = PatternFill(start_color="FACC15", end_color="FACC15", fill_type="solid")
+                    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+                    gold_fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+                    thin_side = Side(style="thin", color="94A3B8")
+                    border_all = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+                    ws.row_dimensions[1].height = 60
                     ws.merge_cells("A1:M1")
                     ws["A1"] = title_text
-                    ws["A1"].fill = PatternFill(start_color="1E2B8F", end_color="1E2B8F", fill_type="solid")
-                    ws["A1"].font = Font(color="FFFFFF", bold=True, size=13)
+                    ws["A1"].fill = navy_fill
+                    ws["A1"].font = Font(color="FFFFFF", bold=True, size=14)
                     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
-                    for cell in ws[2]:
-                        cell.fill = PatternFill(start_color="FACC15", end_color="FACC15", fill_type="solid")
+                    for col_idx in range(1, 14):
+                        ws.cell(row=1, column=col_idx).border = border_all
+
+                    img_ae = XLImage(build_official_ta_logo())
+                    img_ae.width, img_ae.height = 70, 70
+                    ws.add_image(img_ae, "A1")
+
+                    ws.row_dimensions[3].height = 32
+                    for cell in ws[3]:
+                        cell.fill = yellow_fill
                         cell.font = Font(color="000000", bold=True, size=11)
+                        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                        cell.border = border_all
+
+                    for r_idx in range(4, 4 + len(dataframe)):
+                        ws.row_dimensions[r_idx].height = 26
+                        for c_idx, cell in enumerate(ws[r_idx], start=1):
+                            cell.font = Font(color="0F172A", size=10, bold=(c_idx in [1, 2, 11]))
+                            cell.border = border_all
+                            cell.alignment = Alignment(horizontal="left" if c_idx in [2, 3, 5, 6] else "center", vertical="center")
+                            if c_idx == 11:
+                                cell.fill = gold_fill
+                            elif r_idx % 2 == 0:
+                                cell.fill = zebra_fill
+
+                    col_widths = {
+                        "A": 15, "B": 30, "C": 32, "D": 16, "E": 28, "F": 25,
+                        "G": 12, "H": 12, "I": 14, "J": 16, "K": 18, "L": 22, "M": 15
+                    }
+                    for col_let, w_val in col_widths.items():
+                        ws.column_dimensions[col_let].width = w_val
                 return buf.getvalue()
 
             st.markdown("#### 📥 تحميل ملفات الإكسل حسب المدير | Download Excel per Manager")
@@ -814,4 +855,3 @@ def render_aleid_portal(mgr_data):
 
 if __name__ == "__main__":
     main()
-  
