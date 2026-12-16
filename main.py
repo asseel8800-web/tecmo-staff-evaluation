@@ -768,7 +768,7 @@ def render_aleid_portal(mgr_data):
                 st.rerun()
 
         with tab_rec:
-        if not aleid_db:
+            if not aleid_db:
             st.info("لا توجد تقييمات مسجلة في مشروع Al Eid حتى الآن.")
         else:
             df_ae = pd.DataFrame(aleid_db)
