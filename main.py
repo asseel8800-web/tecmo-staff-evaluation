@@ -767,8 +767,8 @@ def render_aleid_portal(mgr_data):
                 st.success(f"تم اعتماد وحفظ تقييم {emp['name']} بواسطة المدير {mgr_input_name.strip()} بنجاح!")
                 st.rerun()
 
-        with tab_rec:
-            if not aleid_db:
+          with tab_rec:
+        if not aleid_db:
             st.info("لا توجد تقييمات مسجلة في مشروع Al Eid حتى الآن.")
         else:
             df_ae = pd.DataFrame(aleid_db)
@@ -814,4 +814,4 @@ def render_aleid_portal(mgr_data):
 
 if __name__ == "__main__":
     main()
-
+  
