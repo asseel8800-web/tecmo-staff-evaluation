@@ -674,8 +674,8 @@ def main():
                             if st.button("🗑️ مسح | Delete", key=f"hr_del_ev_{ev['eval_id']}_{idx_ev}", use_container_width=True):
                                 evals_db.pop(idx_ev)
                                 save_json(EVALS_FILE, evals_db)
-                                st.rerun()
-               with tab4:
+                               st.rerun() 
+        with tab4:
             st.subheader("🏗️ سجلات وتقارير تقييم المشاريع والمواقع | Al Eid Site Evaluations")
             aleid_hr_db = load_json("tecmo_aleid_evals.json", [])
             if not aleid_hr_db:
