@@ -20,9 +20,9 @@ from openpyxl.drawing.image import Image as XLImage
 st.set_page_config(page_title="Tecmo | منظومة تقييم الأداء الوظيفي", page_icon="⚙️", layout="wide")
 
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
-EMPLOYEES_FILE = "tecmo_employees_v12.json"
+MANAGERS_FILE = "tecmo_managers_v11.json"
 EVALS_FILE = "tecmo_evals_v11.json"
-EMPLOYEES_FILE = "tecmo_employees_v11.json"
+EMPLOYEES_FILE = "tecmo_employees_v12.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
