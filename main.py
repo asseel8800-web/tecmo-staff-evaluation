@@ -675,7 +675,7 @@ def main():
                                 evals_db.pop(idx_ev)
                                 save_json(EVALS_FILE, evals_db)
                                 st.rerun()
-        with tab4:
+               with tab4:
             st.subheader("🏗️ سجلات وتقارير تقييم المشاريع والمواقع | Al Eid Site Evaluations")
             aleid_hr_db = load_json("tecmo_aleid_evals.json", [])
             if not aleid_hr_db:
@@ -750,14 +750,36 @@ def main():
                     )
 
                 st.divider()
-                st.download_button(
-                    label="📊 تحميل التقرير الشامل لمواقع Al Eid | Master Al Eid Excel (.xlsx)",
-                    data=build_hr_aleid_excel(df_ae_hr, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
-                    file_name=f"Al_Eid_Master_Report_{date.today()}.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    type="primary",
-                    use_container_width=True
-                )
+                c_hr_ae1, c_hr_ae2 = st.columns([3, 1])
+                with c_hr_ae1:
+                    st.download_button(
+                        label="📊 تحميل التقرير الشامل لمواقع Al Eid | Master Al Eid Excel (.xlsx)",
+                        data=build_hr_aleid_excel(df_ae_hr, "Al Eid - Consolidated Site Staff Performance Evaluation Report"),
+                        file_name=f"Al_Eid_Master_Report_{date.today()}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        type="primary",
+                        use_container_width=True
+                    )
+                with c_hr_ae2:
+                    if st.button("🗑️ مسح الكل | Clear All", key="hr_clear_all_ae", use_container_width=True):
+                        save_json("tecmo_aleid_evals.json", [])
+                        st.rerun()
+
+                st.divider()
+                st.markdown("#### 🗑️ إدارة وحذف التقييمات الفردية | Manage & Delete Records")
+                for idx_r in range(len(aleid_hr_db) - 1, -1, -1):
+                    rec = aleid_hr_db[idx_r]
+                    with st.container(border=True):
+                        rc1, rc2 = st.columns([4, 1])
+                        with rc1:
+                            st.markdown(f"**{rec['Employee Name']}** (`{rec['Employee No']}`) — **{rec['Site Name']}**")
+                            st.caption(f"المقيّم: **{rec['Evaluated By']}** | الدرجة: **{rec['Overall Score/140']} / 140** | التاريخ: {rec['Eval Date']}")
+                        with rc2:
+                            if st.button("🗑️ حذف | Delete", key=f"hr_del_ae_rec_{idx_r}", use_container_width=True):
+                                aleid_hr_db.pop(idx_r)
+                                save_json("tecmo_aleid_evals.json", aleid_hr_db)
+                                st.rerun()
+
 
     st.divider()
     st.markdown("<div style='text-align:center; color:#64748B; font-size:13px;'>تطوير وتصميم: أسيل الأسمري | Developed & Designed by Aseel Al-Asmari • Tecmo Enterprise Evaluation System © 2026</div>", unsafe_allow_html=True)
