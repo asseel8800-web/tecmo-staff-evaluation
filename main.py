@@ -22,7 +22,7 @@ st.set_page_config(page_title="Tecmo | منظومة تقييم الأداء ال
 GOOGLE_SHEETS_WEBHOOK_URL = "https://google.com"
 MANAGERS_FILE = "tecmo_managers_v11.json"
 EVALS_FILE = "tecmo_evals_v11.json"
-EMPLOYEES_FILE = "tecmo_employees_v12.json"
+EMPLOYEES_FILE = "tecmo_employees_v13.json"
 HR_MASTER_PASS = "HRADMIN"
 
 def build_official_ta_logo():
@@ -63,7 +63,7 @@ DEFAULT_MANAGERS = {
     "5": {"slot_id": "5", "manager_name": "KAZI MAHABUR RAHMAN", "department": "Operation Department", "password": "TECMO5"},
     "6": {"slot_id": "6", "manager_name": "ABDULLA JASIM ABDULLA ALDosari", "department": "Project Department", "password": "TECMO6"},
     "7": {"slot_id": "7", "manager_name": "MOHAMMAD YOUSEF ARIEKAT", "department": "STATIC EQUIPMENTS", "password": "TECMO7"},
-    "8": {"slot_id": "8", "manager_name": "", "department": "Manpower-Operation", "password": "TECMO8"},
+    "8": {"slot_id": "8", "manager_name": "KAZI MAHABUR RAHMAN & ABDULLA JASIM ABDULLA ALDosari", "department": "Manpower-Operation", "password": "TECMO8"},
     "9": {"slot_id": "9", "manager_name": "Site Managers", "department": "Al Eid Site Evaluation", "password": "TECMO9"},
     "10": {"slot_id": "10", "manager_name": "", "department": "", "password": "TECMO10"}
 }
@@ -75,8 +75,72 @@ RAW_STAFF = {
     "4": [("652","RAYYAN PANTHALINGAL","Administrative Assistant")],
     "5": [("700","MOHAMMAD YUNUS AHMED","Sales Representative")],
     "6": [("518","ABDULLAH NAYEF AHMED AL KHUDAIRI","Assistant Procurement & Logistic"),("534","JAWHAR MARSHAD SAEED AL DOSSARY","Assistant Procurement & Logistic"),("740","OSAMA KHALID SYEED","Sales Representative"),("745","MOHAMMED ABDULLAH SALEH ALEID","Mechanical Engineer"),("861","EMARY MOHAMED ATTA","Project Coordinator"),("882","ABDUL MAJIT MONDAL","Storekeeper"),("887","MOHAMED AHMED MOHAMED AL SAIDAN","Marketing Specialist"),("927","Mustafa Mohammad Alribh","Administrative Assistant"),("931","Jihad Abdullah AlSaleem","Mechanical Maintenance Technician"),("544","ABDULAZIZ MOHAMMED A ALENAZI","Specialist, Marketing"),("542","ZUBAYDI BEKHEET YAHYA YAHTI KABEE","Welding Technician"),("881","ALI BAKHAMSIN","Occupational safety and security specialist"),("897","Hassan Makrami","Occupational Safety and Security Specialist"),("902","HASAN TAHER AL KHAMEES","Welder"),("923","Mohammed Musa albou Khamsin","SAFETY OFFICER"),("924","Abdullah Mohammed Maqad AlHayal","Occupational Health and Safety Specialist")],
-    "7": [("765","RAMEZ RAAFAT HANNA MIKAIL","Mechanical Engineer"),("864","HAMZA RAKAN GHZI AL BZOOR","Mechanical Engineer"),("872","Rolando DELACRUZ ESPIRITU","Project Supervisor"),("938","MUHAMMAD HAROON ali","Pipe and boiler insulation worker"),("939","ARUNKUMAR MOHAN","Pipe and boiler insulation worker"),("940","SELVA KUMAR SEKAR","Pipe and boiler insulation worker")],
-    "8": [],
+    "7": [
+        ("451", "HEMANTH JOSE", "Welder"),
+        ("463", "RAJINDRA CHAMAR", "Mechanic"),
+        ("473", "ERNIE TAYAB PASTRANA", "Mechanic"),
+        ("482", "BIRBAHADUR SUNAR", "Mechanic"),
+        ("612", "SANJAY MANDAL", "MECHANICAL ASSISTANT TECHBICIAN"),
+        ("654", "FAZIL WAJID ALI", "Mechanic"),
+        ("669", "AKRAM KHAN", "Safety Officer"),
+        ("704", "CHANDRAJIT KUMAR MANDAL", "Mechanical Assistant"),
+        ("705", "MAHESH KUMAR MANDAL", "Mechanical Assistant"),
+        ("765", "RAMEZ RAAFAT HANNA MIKAIL", "Mechanical Engineer"),
+        ("864", "HAMZA RAKAN GHZI AL BZOOR", "Mechanical Engineer"),
+        ("872", "Rolando DELACRUZ ESPIRITU", "Project Supervisor"),
+        ("918", "JOMAR SALENGA ROMERO", "Workshop worker"),
+        ("930", "MOHAMMAD ABDUS SAMAD REZA", "Turbine operator"),
+        ("935", "MUHAMMAD AHMAD SHOUKAT ALI MIRZA", "Mechanical Maintenance Technician"),
+        ("938", "MUHAMMAD HAROON ali", "Pipe and boiler insulation worker"),
+        ("939", "ARUNKUMAR MOHAN", "Pipe and boiler insulation worker"),
+        ("940", "SELVA KUMAR SEKAR", "Pipe and boiler insulation worker"),
+        ("944", "AKKACH ALI MONDAL", "Workshop worker"),
+        ("964", "MAJID KHURSHEED KHURSHEEDAHMAD", "Mechanical Equipment Assembler"),
+        ("965", "ZAHEER AHMEDLAL BUX", "Mechanical Technician")
+    ],
+    "8": [
+        ("49","ALAVI NISAMUDDEN","Technician Mechanical"),("54","ABU HANIF SIKDER","Technician Mechanical"),("61","MOHAMMED RAFIQ KHAN","Technician Mechanical"),
+        ("65","NOWSHERAWAN FAQIR GUL","Technician Mechanical"),("70","MARUF AHMED","Driver"),("71","REJI THOMAS","Technician Electrical"),
+        ("97","MOHAMMAD KHAIRUL ALAM SARKAR","Technician Electrical"),("101","MOHAMMAD MOFIJUL ALAM SHEIKH","Technician Mechanical"),
+        ("132","HILMAN HIDAYATULLAH BN SAEPUL","SUPERVISOR Mechanical"),("163","MD MONIR HOSSAIN AZAHAR","Technician Mechanical"),
+        ("165","RASEL MUNSHI JAHANGIR MUNSHI","Technician Mechanical"),("166","SARDAR MUHAMMAD HUMAYUN KABIR","Technician Mechanical"),
+        ("177","ABUL EASIN MOLLA","Welder"),("181","MAHIJU ACHAM VEETTIL","Welder"),("256","SAMEERALI PEECHAM VEETTIL","Technician Electrical"),
+        ("258","SHAH BAKHT RAWAN","Technician Mechanical"),("259","AL MAMUN SIKDER LINCON ABDUL MALEKH SIKDER","Technician - Mechanical"),
+        ("260","CHANOAR SOHRAB HOSSAIN","Welder"),("273","SANJU JOHN","Technician - Electrical"),("274","VASUDEVAN SREEJITH","Technician - Mechanical"),
+        ("281","KISHAN BISWAKARMA","Helper - Mechanical"),("323","NARESH KUMAR CHAUDHARY","Helper - Mechanical"),("349","MOHAMMAD SHARIF","Technician - Mechanical"),
+        ("399","DINTO PANANCHERY JOHNY","Technician - Electrical"),("401","ABDUL SADIK MALIGE","Technician - Mechanical"),("413","JUBY VARGHEESE","Technician - Mechanical"),
+        ("421","JOB KALISTU","Technician - Electrical"),("433","MANU KUMAR NAIKKATTUMANNIL MURALEEDI","Technician - Electrical"),("440","RAJU SK","Machinist"),
+        ("445","MAHESH KUMAR MURUKAN","Technician - Mechanical"),("449","SINU VARGHESE","Technician - Electrical"),("453","TINSU THOMAS","Technician - Electrical"),
+        ("462","BINDESHWAR MAHATO","Technician - Mechanical"),("481","MANJIT KUMAR MAGHRAIT","Technician - Mechanical"),("484","RAJESHWAR MANDAL","Formen - Mechanical"),
+        ("533","AMIRUL ISLAM","Welder"),("577","RANJIT KUMAR MANDAL","General Vehicle Driver"),("579","SUKUR SHEIKH","wolder"),
+        ("582","BISHNU BISWAKARMA","MECHANICAL ASSISTANT"),("583","SHIVNATH KUMAR MANDAL","TECHNICIAN MECHANICAL"),("585","MOHAMMES ZAHIRUL ALAM","MECHANICAL ASSISTANT"),
+        ("586","MD RAFIQ ISLAM","MECHANICAL ASSISTANT"),("601","MD HELALUDDIN SHEIKH","TECHNICIAN MECHANICAL"),("604","ABI WILSON","SAFETY OFFICER"),
+        ("605","SANDEEP SURENDRAN","SAFETY OFFICER"),("607","MD ANAMUL","SAFETY OFFICER"),("608","MD SHAKEL AHMED","Technician - Mechanical"),
+        ("616","MD NAHID HOSSEN","Electrical maintenance technician"),("627","HUSNI MUBAROK FIKRI","Electrical maintenance technician"),
+        ("628","ABDUL LATIF SAEFUL UYUN","Electrician assistant generating stations"),("629","ENTANG SALIM","Gas turbine mechanical assistant"),
+        ("630","DEDI NURYANA AAHSUPRIADI","Gas turbine mechanical assistant"),("632","KAMIL SARDAR","MECHANICAL ASSISTANT"),("644","CHITHU SUBHASH","MECHANICAL TECHNICIAN"),
+        ("645","SAYED AMIN AHMAD MASUM","SAFETY OFFICER"),("646","MD JAKIR HOSSAIN","MECHANICAL TECHNICIAN"),("650","PULOK SARKER","MECHANICAL TECHNICIAN"),
+        ("651","JAKIR HOSSAIN","MECHANICAL TECHNICIAN"),("657","CHHEDI SADA","Workshop worker"),("659","KRISHNA KUMAR MANDAL","Workshop worker"),
+        ("666","SAJIB SHEIKH","Workshop worker"),("667","AJU ADAM ALI","Workshop worker"),("668","ALMAS MOLLA","Workshop worker"),
+        ("670","MOHAMMED FAISAL KHAN","MECHANICAL HELPER"),("671","ABDUL WAHID ABDUL SATTAR","MECHANICAL HELPER"),("674","MD SOBZU AHMED","MECHANICAL TECHNICIAN"),
+        ("675","ASHRAFUL ALAM","MECHANICAL TECHNICIAN"),("677","FEROZ YEASIN MOLLAH","WELDER"),("678","RUDIAWAN FAUZIAH RONJI","MECHANICAL HELPER"),
+        ("679","SYARIP HIDAYATULOH SOLIHIN","MECHANICAL HELPER"),("681","DEDE MIFTAH AAH SUPRIADI","MECHANICAL HELPER"),
+        ("682","IMAM ROSIDIN YAYA","MECHANICAL HELPER"),("684","RENJITH RADHAKRISHNAN NAIR","Driver"),("686","MUHAMMEDALI THATTAYIL","MECHANICAL TECHNICIAN"),
+        ("688","BILLAL MOLLA","MECHANICAL TECHNICIAN"),("689","IMDADUL ISLAM REDOY","MECHANICAL TECHNICIAN"),("690","RAFIQUL ISLAM","MECHANICAL TECHNICIAN"),
+        ("691","IMRAN HOSSAIN","MECHANICAL TECHNICIAN"),("692","LINGTON SIKDER","MECHANICAL TECHNICIAN"),("697","MD NAIMUR RAHAMAN","MECHANICAL TECHNICIAN"),
+        ("708","GAYATRI BISTA","MECHANICAL ASSISTANT"),("709","AZHARUDDIN SALE MOHAMMED","MECHANICAL ASSISTANT"),("712","SOHEL PARVEZ","MECHANICAL TECHNICIAN"),
+        ("757","MAJID JAVED BAJWA","ELECTRCAL & INSTRUMENT TECHNICIAN"),("783","RENE SALVACION ELLOREN","Technician - Electrical"),
+        ("859","MUZAFAR KHAN","MECHANICAL TECHNICIAN"),("883","REDEWAN AHMED PURNA","Manufacturing Labour"),
+        ("898","ASHID ASHRAF SULIMAN","Electrical Machines Maintenance Technician"),("928","MD Shoriful islam","Welder"),
+        ("155","THATTAYIL MUHAMMED RAFEEQUE","Mechanical Engineer"),("536","REMIGIO DEL MUNDO DASTAS","Electrical Engineer"),
+        ("648","LIJO JOHN","MECHANICAL ENGINEER"),("655","SREESANTH GOPINATHAN UNNITHAN","ELECTRICAL Engineer"),
+        ("698","MOSTAFA GAMAL KALHY MAHMOUD","Project Engineer"),("879","ABDELLAH GHANEM ABDELLAH","Mechanical Engineer"),
+        ("901","ABDULLAH RABEE AL QURIESHA","Electrical Engineer"),("911","TalaL Muneer Albaqami","Mechanical Engineer"),
+        ("917","Ghufun Mohsen Alsaiari","Electrical Engineer"),("919","MUHAMMAD FAHAD NASEEM","Q E, Field Monitoring Engineer"),
+        ("920","AHMED ALVI WARIS ALVI","Field engineer")
+    ],
+
+
     "9": [("936","NIKHIL MOHAN","Supervisor - BISHA PP"),("917","Ghufun Moshen Alsaiari","Project Engineer - Sharurah"),("692","Lington Sikder","Operator Assistant - Sharurah"),
         ("684","Renjith Nair","Operator Assistant - Sharurah"),("605","Sandeep Surendran","Safety Officer - Sharurah"),("484","Rajeshwar Mandal","Operator - Sharurah"),
         ("259","Al Mamun Sikder","Operator - Sharurah"),("655","Sresanth Gopinathan","Site Supervisor - Najran"),("688","Bilal Molla","Operator Assistant - Najran"),
@@ -365,9 +429,13 @@ def main():
                     with col2:
                         st.text_input("المسمى الوظيفي | Job Title:", value=selected_emp["job_title"], disabled=True)
                         st.text_input("الإدارة / القسم | Department:", value=mgr_data.get("department", ""), disabled=True)
-                    with col3:
-                        st.text_input("المدير المباشر | Direct Manager:", value=mgr_data.get("manager_name", ""), disabled=True)
-                        eval_date = st.date_input("تاريخ التقييم | Date:", value=date.today())
+                   with col3:
+                     if str(slot_id) == "8":
+                         active_mgr_name = st.selectbox("اختر المدير المقيّم | Select Manager:", ["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"])
+                     else:
+                         active_mgr_name = mgr_data.get("manager_name", "")
+                         st.text_input("المدير المباشر | Direct Manager:", value=active_mgr_name, disabled=True)
+                     eval_date = st.date_input("تاريخ التقييم | Date:", value=date.today())
 
                     st.divider()
                     st.markdown("#### معايير تقييم الأداء (اختر الدرجة من 1 إلى 5) | Performance Criteria (Rate 1 to 5)")
@@ -392,7 +460,7 @@ def main():
                             "eval_id": f"{selected_emp['emp_id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}",
                             "eval_date": str(eval_date),
                             "slot_id": slot_id,
-                            "manager_name": mgr_data.get("manager_name", ""),
+                            "manager_name": active_mgr_name,
                             "department": mgr_data.get("department", ""),
                             "emp_id": selected_emp["emp_id"],
                             "emp_name": selected_emp["emp_name"],
@@ -442,8 +510,21 @@ def main():
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
 
-            with tab_rec:
+              with tab_rec:
                 my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
+                 if str(slot_id) == "8" and my_evals:
+                    st.markdown("#### 📥 تحميل ملف الإكسل حسب المدير | Download Excel per Manager")
+                    for m_idx, m_opt in enumerate(["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"]):
+                        m_list = [x for x in my_evals if x.get("manager_name") == m_opt]
+                        if m_list:
+                            df_m8 = pd.DataFrame([{"التاريخ | Date": x["eval_date"], "المدير المباشر | Manager": x["manager_name"], "اسم الموظف | Employee Name": x["emp_name"], "الرقم الوظيفي | ID": x["emp_id"], "المسمى الوظيفي | Job Title": x["job_title"], "الدرجة (من 5) | Rating": x["mgr_avg"], "نقاط القوة | Strengths": x["strengths"], "التوصية | Recommendation": x["recommendation"]} for x in m_list])
+                            b8 = io.BytesIO()
+                            with pd.ExcelWriter(b8, engine="openpyxl") as w8:
+                                df_m8.to_excel(w8, index=False, sheet_name="Evaluations")
+                            st.download_button(f"📄 تحميل تقييمات المدير: {m_opt} ({len(m_list)}) | Excel", data=b8.getvalue(), file_name=f"Manpower_{m_opt}_{date.today()}.xlsx", key=f"dl_m8_{m_idx}", use_container_width=True)
+                    st.divider()
+
+              
                 if not my_evals:
                     st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن | No evaluations recorded yet.")
                 else:
