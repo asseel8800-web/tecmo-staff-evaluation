@@ -510,7 +510,7 @@ def main():
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
 
-              with tab_rec:
+                with tab_rec:
                 my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
                  if str(slot_id) == "8" and my_evals:
                     st.markdown("#### 📥 تحميل ملف الإكسل حسب المدير | Download Excel per Manager")
