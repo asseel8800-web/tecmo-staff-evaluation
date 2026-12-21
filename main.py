@@ -511,7 +511,7 @@ def main():
                         st.rerun()
 
                 with tab_rec:
-                my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
+                 my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
                  if str(slot_id) == "8" and my_evals:
                     st.markdown("#### 📥 تحميل ملف الإكسل حسب المدير | Download Excel per Manager")
                     for m_idx, m_opt in enumerate(["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"]):
