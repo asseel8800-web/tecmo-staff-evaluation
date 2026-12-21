@@ -429,7 +429,7 @@ def main():
                     with col2:
                         st.text_input("المسمى الوظيفي | Job Title:", value=selected_emp["job_title"], disabled=True)
                         st.text_input("الإدارة / القسم | Department:", value=mgr_data.get("department", ""), disabled=True)
-                   with col3:
+                    with col3:
                      if str(slot_id) == "8":
                          active_mgr_name = st.selectbox("اختر المدير المقيّم | Select Manager:", ["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"])
                      else:
