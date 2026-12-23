@@ -521,7 +521,7 @@ def main():
                             b8 = io.BytesIO()
                             with pd.ExcelWriter(b8, engine="openpyxl") as w8:
                                 df_m8.to_excel(w8, index=False, sheet_name="Evaluations")
-                              st.download_button(f"📄 تحميل تقييمات المدير: {m_opt} ({len(m_list)}) | Excel", data=b8.getvalue(), file_name=f"Manpower_{m_opt}_{date.today()}.xlsx", key=f"dl_m8_{m_idx}_{len(m_list)}_{id(m_list)}", use_container_width=True)
+                            st.download_button(f"📄 تحميل تقييمات المدير: {m_opt} ({len(m_list)}) | Excel", data=b8.getvalue(), file_name=f"Manpower_{m_opt}_{date.today()}.xlsx", key=f"dl_m8_{m_idx}_{len(m_list)}_{id(m_list)}", use_container_width=True)
                     st.divider()
 
               
