@@ -510,12 +510,15 @@ def main():
                         employees_db[slot_id] = emp_list
                         save_json(EMPLOYEES_FILE, employees_db)
                         st.rerun()
-
-                with tab_rec:
-                 my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
-                 if str(slot_id) == "8" and my_evals:
+        with tab_rec:
+            import uuid
+            my_evals = [e for e in evals_db if str(e.get("slot_id")) == str(slot_id)]
+            if not my_evals:
+                st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن | No evaluations recorded yet.")
+            else:
+                if str(slot_id) == "8":
                     st.markdown("#### 📥 تحميل ملف الإكسل حسب المدير | Download Excel per Manager")
-                    for m_idx, m_opt in enumerate(["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"]):
+                    for m_opt in ["KAZI MAHABUR RAHMAN", "ABDULLA JASIM ABDULLA ALDosari"]:
                         m_list = [x for x in my_evals if x.get("manager_name") == m_opt]
                         if m_list:
                             df_m8 = pd.DataFrame([{"التاريخ | Date": x["eval_date"], "المدير المباشر | Manager": x["manager_name"], "اسم الموظف | Employee Name": x["emp_name"], "الرقم الوظيفي | ID": x["emp_id"], "المسمى الوظيفي | Job Title": x["job_title"], "الدرجة (من 5) | Rating": x["mgr_avg"], "نقاط القوة | Strengths": x["strengths"], "التوصية | Recommendation": x["recommendation"]} for x in m_list])
@@ -524,31 +527,29 @@ def main():
                                 df_m8.to_excel(w8, index=False, sheet_name="Evaluations")
                             st.download_button(f"📄 تحميل تقييمات المدير: {m_opt} ({len(m_list)}) | Excel", data=b8.getvalue(), file_name=f"Manpower_{m_opt}_{date.today()}.xlsx", key=f"dl_m8_{uuid.uuid4()}", use_container_width=True)
                     st.divider()
-              
-                if not my_evals:
-                    st.info("لا توجد تقييمات مسجلة في قسمك حتى الآن | No evaluations recorded yet.")
-                else:
-                    for ev in reversed(my_evals):
-                        with st.container(border=True):
-                            rc1, rc2, rc3 = st.columns([3, 1, 1])
-                            with rc1:
-                                st.markdown(f"**{ev['emp_name']}** ({ev['job_title']}) — ID: `{ev['emp_id']}`")
-                                st.caption(f"Date: {ev['eval_date']} | **Approved Rating: {ev['mgr_avg']} / 5**")
-                            with rc2:
-                                st.download_button(
-                                    label="📥 تحميل إكسل | Excel",
-                                    data=generate_individual_excel(ev),
-                                    file_name=f"Tecmo_Evaluation_{ev['emp_name']}_{ev['emp_id']}.xlsx",
-                                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                    key=f"dl_m_{uuid.uuid4()}",
-                                    use_container_width=True
-                                )
-                            with rc3:
-                                if st.button("🗑️ مسح | Delete", key=f"del_m_{uuid.uuid4()}", use_container_width=True):
-                                    evals_db = [x for x in evals_db if x.get("eval_id") != ev.get("eval_id")]
-                                    save_json(EVALS_FILE, evals_db)
-                                    st.rerun()
 
+                for ev in reversed(my_evals):
+                    with st.container(border=True):
+                        rc1, rc2, rc3 = st.columns([3, 1, 1])
+                        with rc1:
+                            st.markdown(f"**{ev['emp_name']}** ({ev['job_title']}) — ID: `{ev['emp_id']}`")
+                            st.caption(f"Manager: {ev['manager_name']} | Date: {ev['eval_date']} | **Approved Rating: {ev['mgr_avg']} / 5**")
+                        with rc2:
+                            st.download_button(
+                                label="📥 تحميل إكسل | Excel",
+                                data=generate_individual_excel(ev),
+                                file_name=f"Tecmo_Evaluation_{ev['emp_name']}_{ev['emp_id']}.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                key=f"dl_m_{uuid.uuid4()}",
+                                use_container_width=True
+                            )
+                        with rc3:
+                            if st.button("🗑️ مسح | Delete", key=f"del_m_{uuid.uuid4()}", use_container_width=True):
+                                evals_db = [x for x in evals_db if x.get("eval_id") != ev.get("eval_id")]
+                                save_json(EVALS_FILE, evals_db)
+                                st.rerun()
+
+             
 
         with tab_set:
             st.subheader("إعدادات المدير والقسم | Manager & Department Settings")
