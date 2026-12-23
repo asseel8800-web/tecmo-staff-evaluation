@@ -540,11 +540,11 @@ def main():
                                     data=generate_individual_excel(ev),
                                     file_name=f"Tecmo_Evaluation_{ev['emp_name']}_{ev['emp_id']}.xlsx",
                                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                    key=f"dl_m_{ev['eval_id']}",
+                                    key=f"dl_m_{uuid.uuid4()}",
                                     use_container_width=True
                                 )
                             with rc3:
-                                if st.button("🗑️ مسح | Delete", key=f"del_m_{ev['eval_id']}", use_container_width=True):
+                                if st.button("🗑️ مسح | Delete", key=f"del_m_{uuid.uuid4()}", use_container_width=True):
                                     evals_db = [x for x in evals_db if x.get("eval_id") != ev.get("eval_id")]
                                     save_json(EVALS_FILE, evals_db)
                                     st.rerun()
